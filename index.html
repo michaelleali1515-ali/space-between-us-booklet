@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en" data-pal="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Space Between Us</title>
+<meta name="theme-color" content="#5f8450">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Space Between Us">
+<meta name="description" content="An illustrated, interactive edition of The Space Between Us: read, listen, watch, reflect and share.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lato:wght@400;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, hushed and tender: a gift book you hold, few hues, lots of air
+   IDEA   a clothbound illustrated gift edition; the room around the book takes the light of each chapter
+   PICTURE the open page itself, with original rim-lit cinematic scenes; Daniel always carries a small gold light at his heart
+   COLOUR four story colours as the room: gold (joy, faith), blue (rain, vulnerability), green (growth), amber (family warmth); white paper, warm ink
+   TYPE   Cormorant Garamond for titles and quotes, Literata for reading, Figtree for controls
+   LAYOUT one page centred in the room, bar on top, five tabs below; phone fills the screen edge to edge */
+:root{color-scheme:light dark;--paper:light-dark(#fdfbf7,#1d1b18);--ink:light-dark(#241f19,#ebe4d6);--mute:light-dark(#6f6557,#a99f8f);--line:light-dark(#e6dfd2,#36322c);--card:light-dark(#fff,#262320);--room:light-dark(#5f8450,#15241a);--on:light-dark(#f6faf1,#eef4e8);--pa:#4f7d3f;--fs:16.5px;--serif:"Cormorant Garamond",Georgia,serif;--read:Literata,Georgia,serif;--ui:Lato,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-pal=gold]{--room:light-dark(#d5a645,#33250c);--on:light-dark(#2b1d05,#f7e9c8)}
+:root[data-pal=blue]{--room:light-dark(#2f4d70,#0f1a29);--on:light-dark(#f1f5fb,#e5edf7)}
+:root[data-pal=green]{--room:light-dark(#5f8450,#15241a);--on:light-dark(#f6faf1,#eef4e8)}
+:root[data-pal=amber]{--room:light-dark(#a95f36,#2c170d);--on:light-dark(#fff4ec,#fbe9dc)}
+[data-pa=gold]{--pa:light-dark(#a8761a,#e2b458)}
+[data-pa=blue]{--pa:light-dark(#36628f,#8db6e0)}
+[data-pa=green]{--pa:light-dark(#4b7a3b,#9cc685)}
+[data-pa=amber]{--pa:light-dark(#b0592b,#eb9c6c)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--room);color:var(--on);font:16px/1.5 var(--ui);overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;transition:background-color .9s ease;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;border-radius:10px}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:4px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));transition:opacity .3s}
+.top .ib{width:44px;height:44px;display:grid;place-items:center}
+.top .ib[aria-pressed=true] svg{fill:currentColor}
+.ttl{flex:1;text-align:center;overflow:hidden}
+.ttl b{display:block;font:600 15px/1.2 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl small{font:500 12.5px var(--ui);opacity:.8}
+.prog{height:2px;background:color-mix(in srgb,var(--on) 25%,transparent);margin:4px auto 0;max-width:180px;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--on);width:0;transition:width .4s}
+.aa{font:600 19px var(--serif)}
+main{position:relative;overflow:hidden;grid-row:2}
+.top{grid-row:1}
+.tabs{grid-row:3}
+.view{position:absolute;inset:0}
+.view[hidden]{display:none!important}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:2px max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));transition:opacity .3s}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;font:600 12px var(--ui);opacity:.72;min-height:52px}
+.tabs button[aria-current=page]{opacity:1}
+.tabs button[aria-current=page] svg{stroke-width:2.2}
+body.immerse .top,body.immerse .tabs{opacity:0;pointer-events:none}
+/* book */
+#stage{position:absolute;inset:0;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#book{position:relative;perspective:2200px;--p:0;--x:0px;--s:0}
+#book::before{content:"";position:absolute;inset:3px -5px -3px 3px;background:var(--paper);border-radius:3px 7px 7px 3px;box-shadow:2px 0 0 var(--line),4px 0 0 var(--paper),5px 0 0 var(--line),0 18px 40px -12px rgba(0,0,0,.45)}
+#under,#leaf{position:absolute;inset:0}
+#under::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent var(--x),rgba(0,0,0,calc(.28*var(--s))) var(--x),transparent calc(var(--x) + 60px))}
+#leaf{transform-origin:left center;transform-style:preserve-3d;visibility:hidden;will-change:transform}
+#leaf .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#leaf .bk{transform:rotateY(180deg);background:linear-gradient(90deg,var(--paper),color-mix(in srgb,var(--paper) 88%,#000));border-radius:6px 2px 2px 6px}
+#leaf .fr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,rgba(0,0,0,calc(.32*var(--p))),transparent 45%),linear-gradient(90deg,rgba(255,255,255,calc(.25*var(--s))),transparent 30%);border-radius:inherit}
+.pg{position:absolute;inset:0;background:var(--paper);color:var(--ink);overflow:hidden;border-radius:2px 6px 6px 2px;display:flex;flex-direction:column}
+.pg::before{content:"";position:absolute;inset:0 auto 0 0;width:18px;background:linear-gradient(90deg,rgba(0,0,0,.09),transparent);pointer-events:none;z-index:2}
+.txt{padding:clamp(22px,7%,48px) clamp(20px,8%,54px) clamp(12px,3.5%,26px)}
+.flow{flex:1;overflow:hidden;font:400 var(--fs)/1.62 var(--read);hyphens:auto;-webkit-hyphens:auto}
+.flow p{margin:0;text-indent:1.35em;text-align:justify}
+.flow p.first,.flow p.cont,.flow p.q,.flow p.v,.flow p.cite,.flow p.fin,.flow p.lt,.ch-h+p{text-indent:0}
+.flow p.brk{text-align-last:justify}
+#book.narrow .flow p{text-align:left}
+#book.narrow .flow p.brk{text-align-last:auto}
+body.notop .top{display:none}
+body.notop .hero{padding-top:max(22px,env(safe-area-inset-top))}
+body.notop #v-watch{padding-top:env(safe-area-inset-top)}
+.flow p.first::first-letter{font:600 3.25em/.82 var(--serif);float:left;margin:.06em .08em 0 0;color:var(--pa)}
+.flow p.q{font:italic 500 1.2em/1.35 var(--serif);text-align:center;margin:.75em .4em;color:var(--ink)}
+.flow p.v{font:italic 500 1.15em/1.4 var(--serif);text-align:center;margin:.8em .6em .2em}
+.flow p.cite{text-align:center;font:600 .8em var(--ui);color:var(--mute);margin-bottom:.8em}
+.flow p.lt{font:italic 600 1.18em/1.38 var(--serif);text-align:center;margin:.9em .2em;color:var(--pa)}
+.flow p.fin{font:600 1.5em var(--serif);text-align:center;margin-top:1.2em;color:var(--pa)}
+.ch-h{margin:0 0 1.1em}
+.ch-h span{font:600 12.5px var(--ui);color:var(--pa)}
+.ch-h h2{font:600 1.85em/1.05 var(--serif);margin:.15em 0 0;text-wrap:balance;letter-spacing:-.01em}
+.foot{display:flex;justify-content:space-between;gap:12px;font:500 12px var(--ui);color:var(--mute);padding-top:10px}
+.foot span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.s.on{background:color-mix(in srgb,var(--pa) 24%,transparent);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.artbox{flex:1;position:relative;overflow:hidden}
+.artbox>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{padding:clamp(14px,4.5%,30px) clamp(20px,8%,54px) clamp(14px,5%,32px)}
+.cap span{font:600 12.5px var(--ui);color:var(--pa)}
+.cap h2{font:600 clamp(26px,7.5vw,36px)/1.04 var(--serif);margin:.15em 0 .3em;text-wrap:balance;letter-spacing:-.01em}
+.cap p{font:italic 500 1.08em/1.35 var(--serif);margin:0;color:var(--mute);text-wrap:pretty}
+.cover .cap h2{font-size:clamp(34px,10vw,50px)}
+.cover .cap p{font-style:normal;font:500 14px/1.45 var(--ui)}
+.hint{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:600 13px var(--ui);color:var(--pa)}
+.endbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;font:600 14.5px var(--ui);background:var(--pa);color:#fff}
+.btn.ghost{background:transparent;color:var(--pa);box-shadow:inset 0 0 0 1.5px var(--pa)}
+#measure{position:absolute;left:-9999px;top:0;visibility:hidden}
+/* listen bar */
+#lbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;background:var(--card);color:var(--ink);border-radius:999px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);z-index:5}
+#lbar[hidden]{display:none}
+#lbar .pl{width:44px;height:44px;border-radius:50%;background:var(--pa);color:#fff;display:grid;place-items:center;flex:none}
+#lbar .pl svg{fill:currentColor;stroke:none}
+#lbar .lt{flex:1;overflow:hidden;font:600 13.5px/1.25 var(--ui)}
+#lbar .lt small{display:block;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lbar select{font:600 14px var(--ui);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;height:36px;padding:0 6px;max-width:92px}
+#lbar .x{width:40px;height:40px;display:grid;place-items:center;flex:none}
+/* watch */
+#v-watch{background:#07090c;color:#f3ede2;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.screen{position:relative;overflow:hidden;margin:auto;width:min(100%,calc((100svh - 220px)*.8),720px);aspect-ratio:4/5;border-radius:4px}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.layer.on{opacity:1}
+.cam{position:absolute;inset:-2%;animation:kb 11s ease-out forwards}
+.cam.k1{animation-name:kb1}.cam.k2{animation-name:kb2}
+.cam canvas{width:100%;height:100%;display:block}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-1%,1.5%)}}
+@keyframes kb1{from{transform:scale(1.18) translate(2%,0)}to{transform:scale(1.04)}}
+@keyframes kb2{from{transform:scale(1.05) translate(0,3%)}to{transform:scale(1.15) translate(1%,-1%)}}
+.wcap{position:absolute;left:0;right:0;bottom:0;padding:80px 7% 7%;background:linear-gradient(transparent,rgba(5,7,10,.85) 60%)}
+.wcap span{font:600 12.5px var(--ui);opacity:.8;animation:up 1s .4s both}
+.wcap h3{font:600 clamp(26px,6vw,38px)/1.05 var(--serif);margin:.15em 0 .3em;animation:up 1.1s .8s both}
+.wcap p{font:italic 500 clamp(17px,3.6vw,21px)/1.35 var(--serif);margin:0;max-width:34em;animation:up 1.2s 1.8s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.bars{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.wctl{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 12px 12px;flex-wrap:wrap}
+.wctl .ib{width:48px;height:48px;display:grid;place-items:center;border-radius:50%}
+.wctl .big{background:#f3ede2;color:#07090c;width:56px;height:56px}
+.wctl .big svg{fill:currentColor;stroke:none}
+.dots{display:flex;gap:2px;justify-content:center;width:100%;flex-wrap:wrap}
+.dots button{width:19px;height:22px;display:grid;place-items:center;border-radius:50%}
+.dots button i{width:7px;height:7px;border-radius:50%;background:#f3ede2;opacity:.3;transition:.3s}
+.dots button[aria-current=true] i{opacity:1;transform:scale(1.35)}
+.tog{font:600 13.5px var(--ui);display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:40px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(243,237,226,.35)}
+.tog[aria-pressed=true]{background:#f3ede2;color:#07090c}
+/* reading lists (reflect + saved) */
+.sheetview{overflow-y:auto;background:var(--paper);color:var(--ink);-webkit-overflow-scrolling:touch}
+.hero{background:var(--room);color:var(--on);padding:22px max(5vw,16px) 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;transition:background-color .9s}
+.hero h1{font:600 clamp(34px,8vw,48px)/1.02 var(--serif);margin:0 0 6px;letter-spacing:-.015em}
+.hero p{margin:0;max-width:34em;font-size:15.5px;opacity:.92}
+.hero .thumb{width:112px;height:124px;border-radius:8px;overflow:hidden;box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+.hero .thumb canvas{width:100%;height:100%;display:block}
+.wrap{max-width:760px;margin:0 auto;padding:22px max(5vw,16px) 40px}
+.wrap h2{font:600 26px/1.1 var(--serif);margin:26px 0 12px}
+.qc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 12px;margin:0 0 12px}
+.qc label{display:block;font:500 19px/1.32 var(--serif);margin-bottom:10px;text-wrap:pretty}
+.qc textarea{width:100%;min-height:84px;resize:vertical;font:16px/1.5 var(--read);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.qc .meta{display:flex;justify-content:space-between;font:500 12.5px var(--ui);color:var(--mute);margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.lst blockquote{margin:0;font:italic 500 19px/1.35 var(--serif)}
+.lst .sub{font:600 12.5px var(--ui);color:var(--pa);display:block;margin-top:4px}
+.lst .acts{display:flex;gap:2px}
+.lst .acts button{width:40px;height:40px;display:grid;place-items:center;color:var(--mute)}
+.lst a.go{color:inherit;text-decoration:none;font:500 16px/1.4 var(--read)}
+.empty{color:var(--mute);font-size:15px;padding:8px 0}
+.cont{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.cont .thumb{width:62px;height:70px;border-radius:6px;overflow:hidden}
+.cont .thumb canvas{width:100%;height:100%;display:block}
+.cont b{font:600 20px/1.15 var(--serif);display:block}
+.cont small{color:var(--mute);font-size:13px}
+/* sheets */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.ov[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.panel{background:var(--paper);color:var(--ink);width:min(560px,100%);max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:8px 18px max(18px,env(safe-area-inset-bottom));animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(30px)}}
+@media(min-width:700px){.ov{align-items:center}.panel{border-radius:18px}}
+.ph{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-8px;background:var(--paper);padding:8px 0;z-index:1}
+.ph h3{font:600 24px var(--serif);margin:0}
+.ph button{width:44px;height:44px;display:grid;place-items:center}
+.toc button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 4px;border-radius:8px;border-bottom:1px solid var(--line)}
+.toc button[aria-current=true]{background:color-mix(in srgb,var(--pa) 12%,transparent)}
+.toc i{width:12px;height:12px;border-radius:50%;background:var(--pa)}
+.toc b{font:500 18px/1.2 var(--serif)}
+.toc small{color:var(--mute);font:500 12.5px var(--ui)}
+.set{padding:10px 0 14px;border-bottom:1px solid var(--line)}
+.set>b{display:block;font:600 14px var(--ui);margin-bottom:8px}
+.seg{display:flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:999px;padding:3px}
+.seg button{flex:1;height:40px;border-radius:999px;font:600 14px var(--ui)}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.set p{margin:6px 0 0;font-size:13.5px;color:var(--mute)}
+.pick{display:grid;gap:8px;margin:6px 0 12px}
+.pick button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);font:500 15.5px/1.45 var(--read)}
+.pick button[aria-pressed=true]{border-color:var(--pa);box-shadow:inset 0 0 0 1.5px var(--pa);background:color-mix(in srgb,var(--pa) 8%,transparent)}
+#card{width:100%;border-radius:12px;display:block;margin:4px 0 8px;background:var(--line);aspect-ratio:4/5;object-fit:cover}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);font:600 14px var(--ui);padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;white-space:nowrap}
+#toast.on{opacity:1}
+/* scene motion */
+.rn{animation:rn .55s linear infinite}
+@keyframes rn{to{transform:translateY(48px)}}
+.mt{animation:mt 7s ease-in-out infinite}
+@keyframes mt{0%{transform:translate(0,0);opacity:0}30%{opacity:.95}100%{transform:translate(7px,-44px);opacity:0}}
+.hb{animation:hb 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hb{50%{opacity:.62;transform:scale(.86)}}
+.ry{animation:ry 10s ease-in-out infinite alternate}
+@keyframes ry{to{transform:rotate(3deg)}}
+.stm{animation:stm 4s ease-in-out infinite}
+@keyframes stm{0%{opacity:0;transform:translateY(4px)}50%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.hero .thumb{width:84px;height:94px}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <button class="ib" id="bToc" aria-label="Contents"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <div class="ttl"><b id="tTitle">The Space Between Us</b><div class="prog"><i id="tProg"></i></div></div>
+  <button class="ib" id="bShare" aria-label="Share a passage"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
+  <button class="ib" id="bMark" aria-label="Bookmark this page" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button>
+  <button class="ib aa" id="bSet" aria-label="Reading settings">Aa</button>
+</header>
+
+<main>
+  <section class="view" id="v-read" aria-label="Read">
+    <div id="stage">
+      <div id="book" aria-live="polite">
+        <div id="under"></div>
+        <div id="leaf"><div class="fc fr"></div><div class="fc bk"></div></div>
+      </div>
+    </div>
+    <div id="lbar" hidden>
+      <button class="pl" id="lPlay" aria-label="Pause narration"></button>
+      <div class="lt">Listening<small id="lNow">Narrated storytelling</small></div>
+      <select id="lRate" aria-label="Narration speed"><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option></select>
+      <select id="lVoice" aria-label="Voice"></select>
+      <button class="x" id="lClose" aria-label="Stop narration"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="measure"></div>
+  </section>
+
+  <section class="view" id="v-watch" hidden aria-label="Watch">
+    <div style="display:grid;place-items:center;padding:12px 12px 0;min-height:0">
+      <div class="screen" id="screen"><div class="layer"></div><div class="layer"></div><div class="bars"></div></div>
+    </div>
+    <div class="wctl">
+      <div class="dots" id="wDots"></div>
+      <button class="ib" id="wPrev" aria-label="Previous scene"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib big" id="wPlay" aria-label="Pause"></button>
+      <button class="ib" id="wNext" aria-label="Next scene"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="tog" id="wNarr" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM17 15h3v5h-3z"/></svg>Narrate</button>
+    </div>
+  </section>
+
+  <section class="view sheetview" id="v-reflect" hidden aria-label="Reflect">
+    <div class="hero" data-pa="green">
+      <div><h1>Reflect</h1><p>Private questions from the story. What you write stays in this browser on this device; nobody else can see it.</p></div>
+      <div class="thumb" id="rThumb"></div>
+    </div>
+    <div class="wrap" data-pa="green">
+      <h2>For the reader</h2>
+      <div id="rq1"></div>
+      <h2>The questions Daniel asks himself</h2>
+      <div id="rq2"></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="rCopy"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg>Copy my reflections</button>
+        <button class="btn ghost" id="rClear">Clear all</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view sheetview" id="v-saved" hidden aria-label="Saved">
+    <div class="hero" data-pa="gold">
+      <div><h1>Saved</h1><p>Your place in the book, the pages you marked, and the passages that meant something to you.</p></div>
+    </div>
+    <div class="wrap" data-pa="gold">
+      <h2>Continue reading</h2>
+      <div id="sCont"></div>
+      <h2>Bookmarks</h2>
+      <ul class="lst" id="sMarks"></ul>
+      <h2>Meaningful moments</h2>
+      <ul class="lst" id="sMoments"></ul>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-go="read" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8v13.5c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8zM12 6.3v13.5"/></svg>Read</button>
+  <button data-go="listen"><svg class="i" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM17 15h3v5h-3z"/></svg>Listen</button>
+  <button data-go="watch"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>Watch</button>
+  <button data-go="reflect"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0112 7.4a4.1 4.1 0 017.5 2.4C19.5 15.4 12 20 12 20z"/></svg>Reflect</button>
+  <button data-go="saved"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Saved</button>
+</nav>
+
+<div class="ov" id="oToc" hidden><div class="panel" role="dialog" aria-label="Contents"><div class="ph"><h3>Contents</h3><button data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="toc" id="tocList"></div></div></div>
+
+<div class="ov" id="oSet" hidden><div class="panel" role="dialog" aria-label="Reading settings"><div class="ph"><h3>Reading</h3><button data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="set"><b>Edition</b><div class="seg" id="sEd"><button data-v="ill">Illustrated</button><button data-v="orig">Original</button></div><p>The original edition is the complete text without illustrations.</p></div>
+  <div class="set"><b>Text size</b><div class="seg" id="sFs"><button data-v="15" style="font-size:13px">A</button><button data-v="16.5" style="font-size:15px">A</button><button data-v="18.5" style="font-size:17px">A</button><button data-v="21" style="font-size:20px">A</button></div></div>
+  <div class="set"><b>Page-turn sound</b><div class="seg" id="sSnd"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="set" style="border:0"><b>Add to your home screen</b><p>Opened from its own web address, this booklet installs like an app: in Safari tap Share, then Add to Home Screen; in Chrome open the menu and choose Install app. Your place, bookmarks and reflections stay on this device.</p></div>
+</div></div>
+
+<div class="ov" id="oShare" hidden><div class="panel" role="dialog" aria-label="Share a passage"><div class="ph"><h3>Share a passage</h3><button data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="shPick" class="pick"></div>
+  <img id="card" alt="Illustrated quote card for the chosen passage">
+  <p class="note">Press and hold the image to save it, then post it anywhere. Or copy the words.</p>
+  <div class="row"><button class="btn" id="shCopy">Copy text</button><button class="btn ghost" id="shSave">Save to moments</button></div>
+</div></div>
+
+<div class="ov" id="oAsk" hidden><div class="panel" role="dialog" aria-label="Confirm"><div class="ph"><h3 id="askT">Are you sure?</h3><button data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p id="askP" style="margin:0 0 16px"></p><div class="row"><button class="btn" id="askY">Yes, clear</button><button class="btn ghost" data-close>Keep</button></div></div></div>
+
+<div id="toast" role="status"></div>
+
+<script>
+// The Space Between Us — shared illustration library (canvas 2D)
+// All scenes are pure functions of (ctx, W, H, t, opts) so frames are deterministic.
+
+const PAL = {
+  gold: '#C99A4A', goldHi: '#F3D27A', sun: '#FFE7A8',
+  blue: '#34496A', blueDeep: '#1A2740', rain: '#9DB4D6',
+  green: '#58784A', greenDeep: '#2F4A2E', sage: '#8FA97A',
+  amber: '#A86A38', amberHi: '#F0B56E', cream: '#F7EFE3',
+  ink: '#1B120E',
+};
+
+const CAST = {
+  daniel: { skin: '#6E4530', skinShade: '#4E2F20', hair: '#17100C', top: '#D8C3A0', topShade: '#B9A27E', legs: '#4D5A3A', shoe: '#3A2A1E', build: 1.0, height: 1.0, beard: true },
+  naomi:  { skin: '#8C5A3C', skinShade: '#6A422B', hair: '#1A100C', top: '#D9A23C', topShade: '#B07F27', legs: '#8C5A3C', shoe: '#5A3A22', build: 0.82, height: 0.95, curls: true, dress: true, hoops: true },
+  boy:    { skin: '#7A4B33', skinShade: '#5A3524', hair: '#17100C', top: '#5E7FA0', topShade: '#4A6684', legs: '#3E4A5A', shoe: '#2A2A2A', build: 0.72, height: 0.62, kid: true },
+  girl:   { skin: '#85553A', skinShade: '#643E29', hair: '#1A100C', top: '#D98C6A', topShade: '#B86F50', legs: '#6B4A5A', shoe: '#4A2E2E', build: 0.68, height: 0.58, kid: true, puffs: true },
+};
+
+// ---------- utils ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const smooth = (a, b, t) => ease(clamp((t - a) / (b - a)));
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function mix(h1, h2, t) {
+  const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16);
+  const r = Math.round(lerp(a >> 16 & 255, b >> 16 & 255, t)), g = Math.round(lerp(a >> 8 & 255, b >> 8 & 255, t)), bl = Math.round(lerp(a & 255, b & 255, t));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+}
+function vgrad(ctx, y0, y1, stops) { const g = ctx.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+function rgrad(ctx, x, y, r0, r1, stops) { const g = ctx.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; }
+function glow(ctx, x, y, r, color, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rgrad(ctx, x, y, 0, r, [[0, hexA(color, a)], [1, hexA(color, 0)]]); ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore(); }
+
+// offscreen buffer for per-figure lighting
+let _buf = null;
+function buf(W, H) { if (!_buf || _buf.width !== W || _buf.height !== H) { _buf = document.createElement('canvas'); _buf.width = W; _buf.height = H; } const c = _buf.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.filter = 'none'; c.clearRect(0, 0, W, H); return c; }
+
+
+let _sa = null, _sb = null;
+function softLayer(ctx, W, H, k, blurPx, fn) {
+  const w = Math.ceil(W * k), h = Math.ceil(H * k);
+  if (!_sa || _sa.width !== w || _sa.height !== h) { _sa = document.createElement('canvas'); _sa.width = w; _sa.height = h; _sb = document.createElement('canvas'); _sb.width = w; _sb.height = h; }
+  const a = _sa.getContext('2d'); a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, w, h); a.setTransform(k, 0, 0, k, 0, 0); fn(a);
+  const b = _sb.getContext('2d'); b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, w, h); b.filter = `blur(${blurPx}px)`; b.drawImage(_sa, 0, 0); b.filter = 'none';
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(_sb, 0, 0, W, H); ctx.restore();
+}
+
+// ---------- figure ----------
+function limb(c, pts, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
+function arm(sh, a1, a2, L1, L2) { const e = [sh[0] + Math.sin(a1) * L1, sh[1] + Math.cos(a1) * L1]; const h = [e[0] + Math.sin(a2) * L2, e[1] + Math.cos(a2) * L2]; return [sh, e, h]; }
+
+// o: {who, x, y, s, face(1|-1), pose('stand'|'kneel'|'sit'|'bust'), armF:[a1,a2], armB:[a1,a2], tilt, look(-1..1), expr('smile'|'grin'|'laugh'|'soft'|'think'), eyes('closed'|'open'), bob, light:{dir:-1|1, color, a}, shade, prop(fn), legsHidden}
+function person(ctx, W, H, o) {
+  const P = CAST[o.who];
+  const c = buf(W, H);
+  c.save();
+  c.translate(o.x, o.y + (o.bob || 0));
+  c.scale(o.s * (o.face || 1), o.s);
+  const k = P.kid ? 1 : 0;
+  const bw = P.build, hh = P.height;
+  // vertical layout (local units, feet at 0)
+  const pose = o.pose || 'stand';
+  const legLen = 90 * hh * (k ? 0.92 : 1);
+  let hipY = -legLen;
+  if (pose === 'kneel') hipY = -legLen * 0.58;
+  if (pose === 'sit') hipY = -legLen * 0.52;
+  const torso = (k ? 46 : 56) * hh * (k ? 1.05 : 1);
+  const shY = hipY - torso;
+  const headR = k ? 13 : 12.5 * (P.dress ? 0.96 : 1);
+  const headY = shY - 6 - headR;
+  const shW = (P.dress ? 15 : 21) * bw / (k ? 0.85 : 1) * (k ? 0.8 : 1);
+  const hipW = P.dress ? 13 : 14 * bw;
+  const limbW = (P.dress ? 8 : 11) * bw * (k ? 1.1 : 1);
+  const legW = (P.dress ? 8.5 : 14) * bw;
+  const backShade = 0.25;
+
+  // legs
+  if (!o.legsHidden) {
+    let back, front;
+    if (pose === 'stand') { back = [[-hipW * 0.45, hipY], [-hipW * 0.5 - 1, hipY + legLen * 0.5], [-hipW * 0.55, -3]]; front = [[hipW * 0.45, hipY], [hipW * 0.5 + 2, hipY + legLen * 0.5], [hipW * 0.6 + 2, -3]]; }
+    if (pose === 'kneel') { back = [[-2, hipY], [-6, -4], [-legLen * 0.48, -4]]; front = [[6, hipY], [legLen * 0.45, hipY - 2], [legLen * 0.47, -3]]; }
+    if (pose === 'sit') { back = [[-2, hipY], [legLen * 0.48, hipY - 1], [legLen * 0.5, -3]]; front = [[6, hipY + 1], [legLen * 0.52 + 6, hipY + 1], [legLen * 0.56 + 6, -3]]; }
+    limb(c, back, legW, mix(P.legs, '#000000', backShade));
+    if (P.dress && pose !== 'kneel') limb(c, back, legW, mix(P.skin, '#000000', backShade));
+    if (!(P.dress && pose === 'kneel')) limb(c, front, legW, P.dress ? P.skin : P.legs); else front = [[0, -3], [legLen * 0.2, -3]];
+    // shoes
+    c.fillStyle = P.shoe;
+    [back, front].forEach((l, i) => { const f = l[l.length - 1]; c.beginPath(); c.ellipse(f[0] + 5, f[1] + 1, legW * 0.75, legW * 0.38, 0, 0, Math.PI * 2); c.fill(); });
+    if (pose === 'kneel') { /* back foot toes */ }
+  }
+  // back arm
+  const shB = [-shW * 0.62, shY + 8], shF = [shW * 0.68, shY + 8];
+  const aB = o.armB || [0.08, 0.1], aF = o.armF || [-0.08, -0.05];
+  const L1 = (k ? 24 : 31) * hh, L2 = (k ? 22 : 29) * hh;
+  const armBpts = arm(shB, aB[0], aB[1], L1, L2);
+  limb(c, armBpts, limbW, mix(P.dress ? P.skin : P.top, '#000000', backShade));
+  if (!P.dress) limb(c, [armBpts[1], armBpts[2]], limbW * 0.92, mix(P.skin, '#000000', backShade));
+  c.fillStyle = mix(P.skin, '#000000', backShade); c.beginPath(); c.arc(armBpts[2][0], armBpts[2][1], limbW * 0.62, 0, 7); c.fill();
+
+  // torso
+  c.fillStyle = P.top;
+  c.beginPath();
+  if (P.dress) {
+    const hem = pose === 'stand' ? hipY + legLen * 0.62 : pose === 'kneel' ? -2 : hipY + 6;
+    const hemW = pose === 'stand' ? 30 : pose === 'kneel' ? 34 : 26;
+    const hemX = pose === 'sit' ? legLen * 0.42 : 0;
+    c.moveTo(-shW, shY + 2); c.quadraticCurveTo(0, shY - 4, shW, shY + 2);
+    c.quadraticCurveTo(shW * 0.6, shY + torso * 0.5, hipW * 0.8, hipY - 6);
+    if (pose === 'sit') { c.lineTo(hemX + 22, hem - 8); c.quadraticCurveTo(hemX + 26, hem + 6, hemX + 14, hem + 10); c.lineTo(-hipW * 1.1, hipY + 10); }
+    else { c.quadraticCurveTo(hemW * 0.9, hem - 10, hemW, hem); c.quadraticCurveTo(0, hem + 6, -hemW, hem); c.quadraticCurveTo(-hemW * 0.9, hem - 10, -hipW * 0.8, hipY - 6); }
+    c.quadraticCurveTo(-shW * 0.6, shY + torso * 0.5, -shW, shY + 2);
+    c.fill();
+    // waist tie
+    c.strokeStyle = P.topShade; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-hipW * 0.75, hipY - 14); c.quadraticCurveTo(0, hipY - 11, hipW * 0.75, hipY - 14); c.stroke();
+    // v-neck
+    c.fillStyle = P.skin; c.beginPath(); c.moveTo(-6, shY - 1); c.lineTo(6, shY - 1); c.lineTo(0, shY + 11); c.fill();
+  } else {
+    c.moveTo(-shW, shY + 3); c.quadraticCurveTo(0, shY - 5, shW, shY + 3);
+    c.quadraticCurveTo(shW + 2, shY + torso * 0.45, hipW, hipY + 2);
+    c.lineTo(-hipW, hipY + 2);
+    c.quadraticCurveTo(-shW - 2, shY + torso * 0.45, -shW, shY + 3);
+    c.fill();
+    // collar & placket
+    c.strokeStyle = P.topShade; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(-5, shY - 1); c.lineTo(0, shY + 8); c.lineTo(5, shY - 1); c.stroke();
+    if (!k) { c.beginPath(); c.moveTo(0, shY + 8); c.lineTo(0, hipY - 2); c.stroke(); }
+    c.fillStyle = P.skin; c.beginPath(); c.moveTo(-4.5, shY - 1); c.lineTo(4.5, shY - 1); c.lineTo(0, shY + 6); c.fill();
+  }
+  // neck
+  c.fillStyle = P.skin; c.fillRect(-4.5 * bw, headY + headR - 4, 9 * bw, 9);
+
+  // head
+  const tilt = o.tilt || 0;
+  c.save();
+  c.translate(0, headY); c.rotate(tilt); c.translate(0, -headY);
+  const fx = 3.2 * (o.look === undefined ? 1 : o.look);
+  // back hair (Naomi curls / girl puffs)
+  if (P.curls) {
+    const r = rng(7);
+    c.fillStyle = P.hair;
+    const cl = [];
+    for (let i = 0; i < 26; i++) { const a = Math.PI * (0.85 + r() * 1.3); const d = headR * (0.9 + r() * 0.75); cl.push([Math.cos(a) * d - 3, headY - 4 + Math.sin(a) * d * 1.05, 4.5 + r() * 4]); }
+    for (let i = 0; i < 9; i++) cl.push([-4 + (r() - 0.5) * 16, headY - headR - 9 + (r() - 0.5) * 10, 6 + r() * 4]); // top puff
+    for (let i = 0; i < 6; i++) cl.push([-headR - 2 + r() * 4, headY + r() * 12, 4 + r() * 3]); // side fall
+    cl.forEach(([x, y, rr]) => { c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill(); });
+    c.strokeStyle = 'rgba(120,80,50,0.45)'; c.lineWidth = 0.9;
+    cl.forEach(([x, y, rr], i) => { if (i % 2) { c.beginPath(); c.arc(x - 1, y - 1, rr * 0.55, 3.6, 5.6); c.stroke(); } });
+  }
+  if (P.puffs) { c.fillStyle = P.hair; [[-headR - 2, headY - headR + 2], [headR + 2, headY - headR + 2]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); }); }
+  // ears
+  c.fillStyle = P.skinShade; c.beginPath(); c.ellipse(-headR + fx * 0.6, headY + 1, 2.6, 3.6, 0, 0, 7); c.fill();
+  // face
+  c.fillStyle = P.skin; c.beginPath(); c.ellipse(0, headY, headR, headR * 1.1, 0, 0, Math.PI * 2); c.fill();
+  // hair caps
+  c.fillStyle = P.hair;
+  if (!P.curls) {
+    c.beginPath(); c.ellipse(-0.6, headY - 2.5, headR + 1.1, headR * 1.08 + 0.8, 0, Math.PI * 0.98, Math.PI * 2.0); c.quadraticCurveTo(headR * 0.6, headY - headR * 0.62, fx + 2, headY - headR * 0.6); c.quadraticCurveTo(-headR * 0.4, headY - headR * 0.68, -headR + 1.5, headY - headR * 0.25); c.quadraticCurveTo(-headR, headY + 1, -headR - 0.6, headY - 2); c.fill();
+  } else {
+    c.beginPath(); c.ellipse(-1, headY - 4, headR + 1, headR * 0.92, 0, Math.PI * 0.95, Math.PI * 2.02); c.quadraticCurveTo(fx, headY - headR * 0.5, -headR, headY); c.fill();
+  }
+  // beard
+  if (P.beard) {
+    c.fillStyle = P.hair;
+    c.beginPath();
+    c.moveTo(-headR + 0.5, headY - 2);
+    c.quadraticCurveTo(-headR + 1, headY + headR * 1.25, fx * 0.7, headY + headR * 1.32);
+    c.quadraticCurveTo(headR, headY + headR * 1.15, headR - 0.2, headY - 2);
+    c.quadraticCurveTo(headR - 2, headY + 4, fx + 5, headY + 3.5);
+    c.quadraticCurveTo(fx, headY + 1.5, fx - 5, headY + 3.5);
+    c.quadraticCurveTo(-headR + 3, headY + 4, -headR + 0.5, headY - 2);
+    c.fill();
+  }
+  // brows
+  c.strokeStyle = P.hair; c.lineWidth = 1.5; c.lineCap = 'round';
+  const browLift = o.expr === 'think' ? -0.8 : 0;
+  [[-4.6, 1], [4.6, -1]].forEach(([dx, sgn]) => { c.beginPath(); c.moveTo(fx + dx - 2.6, headY - 5.6 + browLift); c.quadraticCurveTo(fx + dx, headY - 7.2 + browLift, fx + dx + 2.6, headY - 5.8 + browLift + (o.expr === 'think' ? sgn * 0.6 : 0)); c.stroke(); });
+  // eyes
+  const eyesClosed = (o.eyes || 'closed') === 'closed';
+  c.lineWidth = 1.5; c.strokeStyle = '#140c08'; c.fillStyle = '#140c08';
+  [-4.4, 4.4].forEach(dx => {
+    if (eyesClosed) { c.beginPath(); c.arc(fx + dx, headY - 1.2, 2.3, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    else { c.beginPath(); c.ellipse(fx + dx, headY - 1.8, 1.5, 1.9, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,240,220,0.9)'; c.beginPath(); c.arc(fx + dx + 0.5, headY - 2.4, 0.5, 0, 7); c.fill(); c.fillStyle = '#140c08'; }
+  });
+  // nose
+  c.strokeStyle = P.skinShade; c.lineWidth = 1.3; c.beginPath(); c.moveTo(fx + 1.2, headY - 0.5); c.quadraticCurveTo(fx + 2.6, headY + 3.2, fx + 0.2, headY + 3.6); c.stroke();
+  // cheeks (warmth)
+  c.fillStyle = 'rgba(200,90,70,0.18)'; [-6.5, 6.5].forEach(dx => { c.beginPath(); c.ellipse(fx + dx, headY + 2.6, 2.6, 1.6, 0, 0, 7); c.fill(); });
+  // mouth
+  const my = headY + 6.2, ex = o.expr || 'smile';
+  if (ex === 'laugh' || ex === 'grin') {
+    const open = ex === 'laugh' ? 4.4 : 2.4;
+    c.fillStyle = '#3a1712'; c.beginPath(); c.moveTo(fx - 4.6, my - 0.6); c.quadraticCurveTo(fx, my + open * 1.6, fx + 4.6, my - 0.6); c.closePath(); c.fill();
+    c.fillStyle = '#F4EBDD'; c.beginPath(); c.moveTo(fx - 4.2, my - 0.4); c.quadraticCurveTo(fx, my + open * 0.55, fx + 4.2, my - 0.4); c.closePath(); c.fill();
+  } else if (ex === 'think') {
+    c.strokeStyle = P.beard ? '#c99a7a' : '#4a2418'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(fx - 2.6, my + 0.4); c.quadraticCurveTo(fx, my + 1.2, fx + 2.8, my); c.stroke();
+  } else {
+    const d = ex === 'soft' ? 1.2 : 2.2;
+    c.strokeStyle = P.beard ? '#E9CBB0' : '#4a2418'; c.lineWidth = 1.7; c.beginPath(); c.moveTo(fx - 3.8, my - 0.5); c.quadraticCurveTo(fx, my + d * 1.6, fx + 3.8, my - 0.5); c.stroke();
+  }
+  // hoops
+  if (P.hoops) { c.strokeStyle = PAL.goldHi; c.lineWidth = 1.2; c.beginPath(); c.arc(-headR + fx * 0.6 + 0.5, headY + 7, 3.4, 0, 7); c.stroke(); }
+  c.restore();
+
+  // front arm (drawn last)
+  const armFpts = arm(shF, aF[0], aF[1], L1, L2);
+  if (o.propBehind) o.propBehind(c, armFpts, armBpts);
+  limb(c, [armFpts[0], armFpts[1]], limbW, P.dress ? P.skin : P.top);
+  limb(c, [armFpts[1], armFpts[2]], limbW * 0.92, P.skin);
+  if (!P.dress && !k) { c.strokeStyle = P.topShade; c.lineWidth = limbW * 0.95; c.lineCap = 'butt'; const e = armFpts[1], s0 = armFpts[0]; c.beginPath(); c.moveTo(lerp(s0[0], e[0], 0.86), lerp(s0[1], e[1], 0.86)); c.lineTo(e[0], e[1]); c.stroke(); }
+  c.fillStyle = P.skin; c.beginPath(); c.arc(armFpts[2][0], armFpts[2][1], limbW * 0.62, 0, 7); c.fill();
+  if (o.prop) o.prop(c, armFpts, armBpts, { headY, shY, hipY });
+  c.restore();
+
+  // lighting pass (source-atop on the figure only)
+  const L = o.light || { dir: 1, color: PAL.sun, a: 0.35 };
+  const sz = 230 * o.s;
+  c.globalCompositeOperation = 'source-atop';
+  const lx = o.x + L.dir * sz * 0.45 * (o.face || 1) * 0 + L.dir * sz * 0.45;
+  const g = c.createLinearGradient(o.x - L.dir * sz * 0.35, 0, o.x + L.dir * sz * 0.35, 0);
+  g.addColorStop(0, hexA(o.shadeColor || '#1a1030', o.shade === undefined ? 0.28 : o.shade));
+  g.addColorStop(0.55, 'rgba(0,0,0,0)');
+  g.addColorStop(1, hexA(L.color, L.a));
+  c.fillStyle = g; c.fillRect(o.x - sz, o.y - sz * 1.2, sz * 2, sz * 1.4);
+  if (o.tint) { c.fillStyle = o.tint; c.fillRect(o.x - sz, o.y - sz * 1.2, sz * 2, sz * 1.4); }
+  c.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (o.alpha !== undefined) ctx.globalAlpha = o.alpha;
+  ctx.drawImage(_buf, 0, 0);
+  ctx.restore();
+}
+
+// ---------- environment pieces ----------
+function sky(ctx, W, H, stops) { ctx.fillStyle = vgrad(ctx, 0, H, stops); ctx.fillRect(0, 0, W, H); }
+function sun(ctx, x, y, r, a = 1) { glow(ctx, x, y, r * 7, '#FFC970', 0.35 * a); glow(ctx, x, y, r * 2.6, '#FFE6A6', 0.6 * a); ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#FFF4D2'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
+function rays(ctx, x, y, len, t, color = '#FFE2A0', a = 0.07, n = 14) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const r = rng(11);
+  for (let i = 0; i < n; i++) {
+    const ang = (i / n) * Math.PI * 2 + t * 0.03 + r() * 0.2; const w = 0.035 + r() * 0.05;
+    const aa = a * (0.5 + 0.5 * Math.sin(t * 0.6 + i * 1.7));
+    ctx.fillStyle = rgrad(ctx, x, y, 0, len, [[0, hexA(color, aa)], [1, hexA(color, 0)]]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, len, ang - w, ang + w); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function hills(ctx, W, y, amp, color, seed, freq = 1) {
+  const r = rng(seed); const ph = r() * 10;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, y + 400);
+  for (let x = 0; x <= W; x += 12) { const yy = y - amp * (0.5 + 0.3 * Math.sin(x / W * 3.1 * freq + ph) + 0.2 * Math.sin(x / W * 7.3 * freq + ph * 2)); ctx.lineTo(x, yy); }
+  ctx.lineTo(W, y + 4000); ctx.lineTo(0, y + 4000); ctx.fill();
+}
+function flower(ctx, x, y, h, col, bloom, sway, opt = {}) {
+  const tx = x + sway * h * 0.12, ty = y - h;
+  ctx.strokeStyle = opt.stem || '#3F6B37'; ctx.lineWidth = Math.max(1.5, h * 0.03); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sway * h * 0.02, y - h * 0.5, tx, ty); ctx.stroke();
+  if (h > 30) { ctx.fillStyle = opt.leaf || '#4F7A41'; ctx.beginPath(); ctx.ellipse(x + h * 0.08, y - h * 0.38, h * 0.13, h * 0.045, -0.6, 0, 7); ctx.fill(); }
+  if (bloom <= 0.01) return;
+  const n = opt.petals || 6, pr = h * 0.13 * bloom * (opt.size || 1);
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(sway * 0.2);
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; ctx.fillStyle = i % 2 ? col : mix(col, '#ffffff', 0.15); ctx.beginPath(); ctx.ellipse(Math.cos(a) * pr * 0.75, Math.sin(a) * pr * 0.75, pr * 0.85, pr * 0.42, a, 0, 7); ctx.fill(); }
+  ctx.fillStyle = opt.center || '#E9B949'; ctx.beginPath(); ctx.arc(0, 0, pr * 0.42, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function lavender(ctx, x, y, h, col, sway) {
+  ctx.strokeStyle = '#4C6B3E'; ctx.lineWidth = Math.max(1.2, h * 0.02);
+  const tx = x + sway * h * 0.1;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x, y - h * 0.5, tx, y - h); ctx.stroke();
+  ctx.fillStyle = col; for (let i = 0; i < 7; i++) { const k = i / 7; ctx.beginPath(); ctx.ellipse(lerp(x, tx, 0.55 + k * 0.45), y - h * (0.55 + k * 0.45), h * 0.045 * (1 - k * 0.4), h * 0.06, 0, 0, 7); ctx.fill(); }
+}
+function grass(ctx, W, y, h, color, t, seed, density = 1) {
+  const r = rng(seed); ctx.strokeStyle = color; ctx.lineCap = 'round';
+  for (let i = 0; i < 220 * density; i++) { const x = r() * W; const hh = h * (0.4 + r() * 0.8); const s = Math.sin(t * 1.2 + x * 0.01) * 0.25; ctx.lineWidth = 1.5 + r() * 2.5; ctx.beginPath(); ctx.moveTo(x, y + r() * 20); ctx.quadraticCurveTo(x + s * hh * 0.3, y - hh * 0.5, x + s * hh + (r() - 0.5) * 10, y - hh); ctx.stroke(); }
+}
+function gardenBed(ctx, W, y, t, seed, scale, opts = {}) {
+  const r = rng(seed); const cols = opts.cols || ['#9C7FD1', '#E7A6B9', '#F3D27A', '#F2F0E6', '#C46A7A'];
+  const n = opts.n || 40;
+  for (let i = 0; i < n; i++) {
+    const x = r() * W, yy = y + r() * 40 * scale, h = (60 + r() * 90) * scale, col = cols[(r() * cols.length) | 0];
+    const sway = Math.sin(t * 0.9 + i) * 0.5;
+    if (r() < 0.45) lavender(ctx, x, yy, h, '#8E79C9', sway); else flower(ctx, x, yy, h, col, (opts.bloom === undefined ? 1 : opts.bloom) * (0.7 + r() * 0.4), sway);
+  }
+}
+function motes(ctx, W, H, t, n, color, seed, size = 3, a = 0.6, area) {
+  const r = rng(seed); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const ar = area || [0, 0, W, H];
+  for (let i = 0; i < n; i++) {
+    const bx = ar[0] + r() * ar[2], by = ar[1] + r() * ar[3], sp = 8 + r() * 18, ph = r() * 7;
+    const x = bx + Math.sin(t * 0.4 + ph) * 30; const y = ((by - t * sp - ar[1]) % ar[3] + ar[3]) % ar[3] + ar[1];
+    const s = size * (0.4 + r()); const aa = a * (0.4 + 0.6 * Math.sin(t * 1.3 + ph * 3) ** 2);
+    ctx.fillStyle = rgrad(ctx, x, y, 0, s * 3, [[0, hexA(color, aa)], [1, hexA(color, 0)]]); ctx.fillRect(x - s * 3, y - s * 3, s * 6, s * 6);
+  }
+  ctx.restore();
+}
+function bokeh(ctx, W, H, t, n, colors, seed, rmin, rmax, a, area) {
+  const r = rng(seed); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const ar = area || [0, 0, W, H];
+  for (let i = 0; i < n; i++) { const x = ar[0] + r() * ar[2] + Math.sin(t * 0.2 + i) * 10, y = ar[1] + r() * ar[3], rr = rmin + r() * (rmax - rmin), col = colors[(r() * colors.length) | 0]; const aa = a * (0.6 + 0.4 * Math.sin(t * 0.7 + i * 2.1)); ctx.fillStyle = rgrad(ctx, x, y, rr * 0.6, rr, [[0, hexA(col, aa)], [1, hexA(col, 0)]]); ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function petals(ctx, W, H, t, n, colors, seed, size) {
+  const r = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const bx = r() * W, sp = 30 + r() * 50, ph = r() * 7, col = colors[(r() * colors.length) | 0];
+    const y = ((r() * H - t * sp) % (H + 100) + H + 100) % (H + 100) - 50; const x = bx + Math.sin(t * 0.8 + ph) * 40;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * (0.5 + r()) + ph); ctx.fillStyle = col; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(0, 0, size, size * 0.5, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+}
+function rain(ctx, x0, y0, w, h, t, n, seed, color = '#BFD3EE', a = 0.45) {
+  const r = rng(seed); ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip(); ctx.strokeStyle = hexA(color, a); ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) { const x = x0 + r() * w, sp = 900 + r() * 700, len = 25 + r() * 45, ph = r() * h; const y = y0 + ((ph + t * sp) % (h + len)) - len; ctx.lineWidth = 1 + r() * 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * 0.08, y + len); ctx.stroke(); }
+  ctx.restore();
+}
+function droplets(ctx, x0, y0, w, h, t, n, seed) {
+  const r = rng(seed); ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  for (let i = 0; i < n; i++) {
+    const x = x0 + r() * w, sp = r() < 0.3 ? 20 + r() * 60 : 0, rr = 2 + r() * 6; const y = y0 + ((r() * h + t * sp) % h);
+    ctx.fillStyle = 'rgba(200,220,255,0.18)'; ctx.beginPath(); ctx.ellipse(x, y, rr * 0.8, rr, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(x - rr * 0.25, y - rr * 0.35, rr * 0.25, 0, 7); ctx.fill();
+    if (sp) { ctx.strokeStyle = 'rgba(200,220,255,0.12)'; ctx.lineWidth = rr * 0.6; ctx.beginPath(); ctx.moveTo(x, y - rr); ctx.lineTo(x, y - rr - sp * 1.5); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+function leafCluster(ctx, x, y, s, col, t, seed, n = 12) {
+  const r = rng(seed); ctx.fillStyle = col;
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = r() * s; const lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d * 0.7; ctx.save(); ctx.translate(lx, ly); ctx.rotate(a + Math.sin(t + i) * 0.08); ctx.beginPath(); ctx.ellipse(0, 0, s * 0.32, s * 0.12, 0, 0, 7); ctx.fill(); ctx.restore(); }
+}
+
+// ---------- props ----------
+const props = {
+  wateringCan: (pour) => (c, aF) => { const h = aF[2]; c.save(); c.translate(h[0] + 4, h[1] + 6); c.rotate(pour); c.fillStyle = '#7C8C77'; c.beginPath(); c.roundRect(-14, -6, 28, 22, 4); c.fill(); c.strokeStyle = '#7C8C77'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(12, 4); c.lineTo(34, -10); c.stroke(); c.beginPath(); c.arc(-2, -6, 9, Math.PI, 0); c.stroke(); c.fillStyle = '#9AAA94'; c.fillRect(-14, -6, 28, 4); c.restore(); },
+  mug: (c, aF, aB) => { const h = aF[2]; c.fillStyle = '#C9B79A'; c.beginPath(); c.roundRect(h[0] - 2, h[1] - 14, 13, 15, 2.5); c.fill(); c.fillStyle = '#A8967A'; c.fillRect(h[0] - 2, h[1] - 14, 13, 3); },
+  sprout: (c, aF) => { const h = aF[2]; c.strokeStyle = '#5E8E44'; c.lineWidth = 2; c.beginPath(); c.moveTo(h[0] + 4, h[1] + 8); c.lineTo(h[0] + 4, h[1] - 6); c.stroke(); c.fillStyle = '#7DB35A'; c.beginPath(); c.ellipse(h[0] + 8, h[1] - 7, 5, 2.4, -0.5, 0, 7); c.fill(); c.beginPath(); c.ellipse(h[0], h[1] - 6, 5, 2.4, 0.5, 0, 7); c.fill(); },
+};
+
+// ---------- text ----------
+function caption(ctx, W, H, text, y, a, opt = {}) {
+  if (a <= 0.001) return;
+  const size = opt.size || Math.round(W * 0.056);
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.font = `${opt.italic === false ? '' : 'italic '}${opt.weight || 500} ${size}px "Corm${opt.italic === false ? '' : 'I'}", serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const maxW = opt.maxW || W * 0.8; const words = text.split(' '); const lines = []; let cur = '';
+  words.forEach(w => { const test = cur ? cur + ' ' + w : w; if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test; }); if (cur) lines.push(cur);
+  const lh = size * (opt.lh || 1.22); const dy = (1 - a) * 14;
+  ctx.shadowColor = opt.shadow || 'rgba(20,10,5,0.55)'; ctx.shadowBlur = size * 0.5;
+  ctx.fillStyle = opt.color || '#FFF6E6';
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, y + (i - (lines.length - 1) / 2) * lh + dy));
+  ctx.restore();
+  return lines.length * lh;
+}
+function smallcaps(ctx, W, text, y, a, color = '#F3D27A', size) {
+  ctx.save(); ctx.globalAlpha = a; const s = size || Math.round(W * 0.022); ctx.font = `700 ${s}px "Lato", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
+  if (ctx.letterSpacing !== undefined) ctx.letterSpacing = `${s * 0.32}px`;
+  ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 8; ctx.fillText(text.toUpperCase(), W / 2, y); ctx.restore();
+}
+function title(ctx, W, y, a, color = '#FFF3DA', scale = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const s = Math.round(W * 0.105 * scale);
+  ctx.shadowColor = 'rgba(60,30,5,0.5)'; ctx.shadowBlur = s * 0.4; ctx.fillStyle = color;
+  ctx.font = `500 ${Math.round(s * 0.42)}px "Corm", serif`; ctx.fillText('The', W / 2, y - s * 0.78);
+  ctx.font = `500 ${s}px "Corm", serif`; ctx.fillText('Space Between Us', W / 2, y);
+  ctx.strokeStyle = hexA('#F3D27A', 0.8); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2 - s * 0.8, y + s * 0.62); ctx.lineTo(W / 2 + s * 0.8, y + s * 0.62); ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- film finish ----------
+let _grain = null;
+function grain(ctx, W, H, t, a = 0.06) {
+  if (!_grain) { _grain = []; for (let k = 0; k < 6; k++) { const g = document.createElement('canvas'); g.width = 256; g.height = 256; const gc = g.getContext('2d'); const id = gc.createImageData(256, 256); const r = rng(100 + k); for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } gc.putImageData(id, 0, 0); _grain.push(g); } }
+  const g = _grain[Math.floor(t * 24) % 6]; ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(g, 'repeat'); ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+function vignette(ctx, W, H, a = 0.55, col = '#0d0806') { ctx.save(); ctx.fillStyle = rgrad(ctx, W / 2, H / 2, Math.min(W, H) * 0.35, Math.hypot(W, H) * 0.62, [[0, hexA(col, 0)], [1, hexA(col, a)]]); ctx.fillRect(0, 0, W, H); ctx.restore(); }
+function wash(ctx, W, H, col, a, mode = 'soft-light') { ctx.save(); ctx.globalCompositeOperation = mode; ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+
+// ========== SCENES ==========
+// Each scene: (ctx, W, H, t, o) ; t = local seconds. Layout adapts to aspect (vertical 9:16 or square).
+function v0(W, H) { return H / W > 1.3; }
+function L(W, H, k = 1) { const v = H / W > 1.3; const s = (v ? W / 1080 * 4.3 : H / 1080 * 3.0) * k; return { v, s, g: v ? H * 0.79 : H * 0.86 }; }
+
+// 1. Dawn prayer — GOLD
+function sceneDawn(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  const rise = o.static ? 1 : smooth(0, 6, t);
+  sky(ctx, W, H, [[0, mix('#2B3558', '#7E86A8', rise * 0.6)], [0.35, mix('#8A6E86', '#E7B07A', rise)], [0.62, mix('#E5A46A', '#FFD79A', rise)], [1, '#F6D7A0']]);
+  const sx = W * 0.62, sy = lerp(g - H * 0.02, g - H * 0.17, easeOut(rise));
+  rays(ctx, sx, sy, Math.max(W, H) * 1.1, t, '#FFE2A0', 0.09 * (0.4 + rise * 0.6), 16);
+  sun(ctx, sx, sy, W * 0.05, 0.6 + rise * 0.4);
+  hills(ctx, W, g - H * 0.04, H * 0.07, hexA('#B98F86', 0.75), 3, 0.8);
+  hills(ctx, W, g - H * 0.005, H * 0.05, '#7D8A6A', 5, 1.3);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#4F6B3E'], [1, '#26341F']]); ctx.fillRect(0, g, W, H - g);
+  gardenBed(ctx, W, g + 6, t, 21, s * 0.35, { n: 30, bloom: 0.9 });
+  // Daniel kneeling in prayer, head lifted toward light, joyful
+  person(ctx, W, H, { who: 'daniel', x: W * 0.4, y: g + H * 0.04, s, face: 1, pose: 'kneel', armF: [0.15, -2.55], armB: [0.12, 0.25], tilt: -0.22 + Math.sin(t * 0.8) * 0.02, look: 1, expr: 'smile', eyes: 'closed', light: { dir: 1, color: '#FFD98A', a: 0.55 }, shade: 0.3 });
+  glow(ctx, W * 0.4 + s * 20, g + H * 0.04 - s * 150, s * 80, '#FFD98A', 0.18 + 0.05 * Math.sin(t * 1.5));
+  grass(ctx, W, H + 10, H * 0.06 * (v ? 1 : 1.3), '#2C3F24', t, 9, 0.6);
+  motes(ctx, W, H, t, 40, '#FFE3A0', 4, 3 * W / 1080, 0.7);
+  wash(ctx, W, H, '#FFB347', 0.18);
+}
+
+// 2. Family breakfast — WARM LIGHT
+function sceneFamily(ctx, W, H, t, o = {}) {
+  const { v, s } = L(W, H, 0.82);
+  const tb = v ? H * 0.74 : H * 0.8;
+  sky(ctx, W, H, [[0, '#7A4A2A'], [0.5, '#C98A50'], [1, '#6A3F22']]);
+  // window
+  const wx = W * 0.08, wy = v ? H * 0.2 : H * 0.33, ww = W * 0.84, wh = v ? H * 0.36 : H * 0.3;
+  ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#FFF1C9'], [1, '#F7C987']]); ctx.fillRect(wx, wy, ww, wh);
+  leafCluster(ctx, wx + ww * 0.15, wy + wh * 0.25, W * 0.12, 'rgba(110,130,70,0.55)', t * 0.6, 4, 18);
+  leafCluster(ctx, wx + ww * 0.85, wy + wh * 0.35, W * 0.14, 'rgba(110,130,70,0.5)', t * 0.6, 8, 18);
+  ctx.strokeStyle = '#5A3820'; ctx.lineWidth = W * 0.012; ctx.strokeRect(wx, wy, ww, wh); ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.moveTo(wx, wy + wh * 0.5); ctx.lineTo(wx + ww, wy + wh * 0.5); ctx.stroke();
+  glow(ctx, W * 0.5, wy + wh * 0.5, W * 0.9, '#FFC877', 0.35);
+  // light shafts
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,214,150,0.08)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); const x = wx + ww * (0.2 + i * 0.3); ctx.moveTo(x, wy + wh); ctx.lineTo(x + ww * 0.12, wy + wh); ctx.lineTo(x + ww * 0.3, tb); ctx.lineTo(x + ww * 0.05, tb); ctx.fill(); } ctx.restore();
+  // family behind table (laughing, bobbing)
+  const lb = k => Math.abs(Math.sin(t * 7 + k)) * s * 2.2 * (0.6 + 0.4 * Math.sin(t * 0.9 + k));
+  const lt = { dir: -1, color: '#FFD9A0', a: 0.45 };
+  const y0 = tb + s * 30;
+  person(ctx, W, H, { who: 'boy', x: W * 0.15, y: y0 + s * 6, s, face: 1, pose: 'sit', legsHidden: true, armF: [0.5, 1.5], armB: [0.3, 1.2], tilt: -0.12, expr: 'laugh', eyes: 'closed', bob: -lb(2), light: lt });
+  person(ctx, W, H, { who: 'daniel', x: W * 0.37, y: y0, s, face: 1, pose: 'sit', legsHidden: true, armF: [0.45, 1.6], armB: [0.35, 1.3], tilt: -0.22, expr: 'laugh', eyes: 'closed', bob: -lb(0), light: lt });
+  person(ctx, W, H, { who: 'naomi', x: W * 0.62, y: y0 + s * 2, s, face: -1, pose: 'sit', legsHidden: true, armF: [0.3, 2.7], armB: [0.35, 1.3], tilt: -0.28, expr: 'laugh', eyes: 'closed', bob: -lb(1), light: lt });
+  person(ctx, W, H, { who: 'girl', x: W * 0.84, y: y0 + s * 8, s, face: -1, pose: 'sit', legsHidden: true, armF: [0.6, 2.4], armB: [0.3, 1.2], tilt: -0.15, expr: 'laugh', eyes: 'closed', bob: -lb(3), light: lt });
+  // table
+  ctx.fillStyle = vgrad(ctx, tb, H, [[0, '#9A6236'], [0.05, '#7A4A28'], [1, '#3A2214']]); ctx.fillRect(0, tb, W, H - tb);
+  ctx.fillStyle = 'rgba(255,220,160,0.25)'; ctx.fillRect(0, tb, W, s * 3);
+  // food
+  const r = rng(5);
+  for (let i = 0; i < 7; i++) { const x = W * (0.08 + i * 0.14), y = tb + s * 16 + r() * s * 10; ctx.fillStyle = '#F2E8D8'; ctx.beginPath(); ctx.ellipse(x, y, s * 16, s * 6, 0, 0, 7); ctx.fill(); ctx.fillStyle = ['#C9483F', '#3E4E8C', '#E9B949', '#E58F3A'][i % 4]; for (let j = 0; j < 5; j++) { ctx.beginPath(); ctx.arc(x + (r() - 0.5) * s * 16, y - s * 2 + (r() - 0.5) * s * 4, s * 2.4, 0, 7); ctx.fill(); } }
+  [0.27, 0.73].forEach(px => { const x = W * px, y = tb + s * 6; ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x - s * 6, y - s * 22, s * 12, s * 26); ctx.fillStyle = '#F2A33A'; ctx.fillRect(x - s * 5.4, y - s * 14, s * 10.8, s * 17); glow(ctx, x, y - s * 6, s * 18, '#FFB347', 0.25); });
+  bokeh(ctx, W, H, t, 14, ['#FFD49A', '#FFE7C2'], 33, W * 0.02, W * 0.06, 0.18, [0, 0, W, tb]);
+  motes(ctx, W, H, t, 25, '#FFE3A0', 6, 2.5 * W / 1080, 0.5);
+  wash(ctx, W, H, '#FF9E4A', 0.2);
+}
+
+// 3. Rain window — BLUE with warm gold from the open Bible
+function sceneRain(ctx, W, H, t, o = {}) {
+  const { v, s } = L(W, H);
+  sky(ctx, W, H, [[0, '#121C30'], [1, '#22324E']]);
+  const wx = v ? W * 0.38 : W * 0.46, wy = v ? H * 0.1 : H * 0.06, ww = W - wx - W * 0.06, wh = v ? H * 0.58 : H * 0.7;
+  ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#2C4569'], [1, '#4B6A93']]); ctx.fillRect(wx, wy, ww, wh);
+  bokeh(ctx, W, H, t, 18, ['#F2C27A', '#9DB4D6', '#E6A65C'], 77, W * 0.015, W * 0.045, 0.28, [wx, wy + wh * 0.4, ww, wh * 0.6]);
+  rain(ctx, wx, wy, ww, wh, t, 140, 3);
+  droplets(ctx, wx, wy, ww, wh, t, 50, 9);
+  ctx.strokeStyle = '#0E1626'; ctx.lineWidth = W * 0.014; ctx.strokeRect(wx, wy, ww, wh); ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.stroke();
+  // floor
+  const fl = v ? H * 0.8 : H * 0.92;
+  ctx.fillStyle = vgrad(ctx, fl, H, [[0, '#1A2438'], [1, '#0C121E']]); ctx.fillRect(0, fl, W, H - fl);
+  // armchair
+  const cx = v ? W * 0.3 : W * 0.3, cy = fl;
+  ctx.fillStyle = '#3A3A4E'; ctx.beginPath(); ctx.roundRect(cx - s * 62, cy - s * 120, s * 40, s * 120, s * 10); ctx.fill();
+  ctx.fillStyle = '#44445A'; ctx.beginPath(); ctx.roundRect(cx - s * 58, cy - s * 52, s * 110, s * 44, s * 10); ctx.fill();
+  // side table with open Bible (golden light)
+  const bx = cx + s * 78, by = cy - s * 48;
+  ctx.fillStyle = '#2A2018'; ctx.fillRect(bx - s * 24, by, s * 48, s * 6); ctx.fillRect(bx - s * 3, by, s * 6, s * 48);
+  ctx.fillStyle = '#F2E2C0'; ctx.beginPath(); ctx.moveTo(bx - s * 18, by); ctx.quadraticCurveTo(bx - s * 9, by - s * 6, bx, by - s * 2); ctx.quadraticCurveTo(bx + s * 9, by - s * 6, bx + s * 18, by); ctx.fill();
+  const pulse = 0.5 + 0.12 * Math.sin(t * 1.4);
+  glow(ctx, bx, by - s * 6, s * 120, '#FFC86A', pulse * 0.55);
+  glow(ctx, bx, by - s * 4, s * 30, '#FFE8B0', 0.6);
+  // steam
+  person(ctx, W, H, { who: 'daniel', x: cx, y: cy, s, face: 1, pose: 'sit', armF: [0.35, 2.3], armB: [0.55, 2.2], tilt: -0.1 + Math.sin(t * 0.5) * 0.03, look: 1, expr: o.expr || 'smile', eyes: t % 6 > 5.8 ? 'closed' : 'open', prop: props.mug, light: { dir: 1, color: '#FFC46A', a: 0.6 }, shade: 0.45, shadeColor: '#0C1530' });
+  const mx = cx + s * 22, my = cy - s * 112;
+  ctx.save(); ctx.strokeStyle = 'rgba(255,240,220,0.18)'; ctx.lineWidth = s * 1.6; for (let i = 0; i < 2; i++) { ctx.beginPath(); for (let k = 0; k < 20; k++) { const yy = my - k * s * 1.6, xx = mx + i * s * 4 + Math.sin(t * 2 + k * 0.4 + i) * s * 2.5; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } ctx.restore();
+  // cool rim from window
+  glow(ctx, wx + ww * 0.3, wy + wh * 0.5, W * 0.5, '#6E8FC0', 0.12);
+  motes(ctx, W, H, t, 12, '#FFD98A', 12, 2 * W / 1080, 0.5, [bx - s * 80, by - s * 160, s * 160, s * 160]);
+  wash(ctx, W, H, '#2A4A8A', 0.18);
+}
+
+// 4. Watering the garden — GREEN, growth
+function sceneWater(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#9FC3C9'], [0.45, '#E8E2B8'], [1, '#F2D9A0']]);
+  sun(ctx, W * 0.85, H * 0.12, W * 0.04, 0.9);
+  rays(ctx, W * 0.85, H * 0.12, Math.max(W, H), t, '#FFF0C0', 0.05, 12);
+  // trees
+  ctx.fillStyle = '#6E8A5A'; leafCluster(ctx, W * 0.08, g - H * 0.18, W * 0.22, '#5E7F4C', t * 0.5, 2, 40); leafCluster(ctx, W * 0.95, g - H * 0.22, W * 0.25, '#5A7A48', t * 0.5, 3, 40);
+  hills(ctx, W, g - H * 0.01, H * 0.05, '#86A06C', 7, 1.1);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#5B4232'], [0.15, '#4A3526'], [1, '#2B1E15']]); ctx.fillRect(0, g, W, H - g);
+  grass(ctx, W, g + 4, H * 0.03, '#5E8A48', t, 4, 0.6);
+  const dx = W * 0.33, dy = g + H * 0.05;
+  const grow = o.static ? 1 : smooth(1.2, 6, t);
+  // back bed
+  gardenBed(ctx, W, g + 2, t, 41, s * 0.32, { n: 32 });
+  // growing flowers where water falls
+  const r = rng(91);
+  for (let i = 0; i < 9; i++) { const x = dx + s * 70 + i * s * 13 + r() * s * 8, y = dy - s * 2 + r() * s * 8; const k = clamp(grow * 1.6 - i * 0.08); flower(ctx, x, y, s * (40 + r() * 35) * (0.3 + 0.7 * easeOut(k)), ['#F3D27A', '#E7A6B9', '#9C7FD1', '#F2F0E6'][i % 4], easeOut(clamp(k * 1.3 - 0.3)), Math.sin(t + i) * 0.4); }
+  person(ctx, W, H, { who: 'daniel', x: dx, y: dy, s, face: 1, pose: 'stand', armF: [0.95, 1.35], armB: [-0.1, 0.05], tilt: 0.08, look: 1, expr: 'grin', eyes: 'open', prop: props.wateringCan(0.45 + Math.sin(t * 2) * 0.03), light: { dir: 1, color: '#FFE3A0', a: 0.45 } });
+  // water stream
+  const sx = dx + s * 66, sy = dy - s * 128;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const rr = rng(5);
+  for (let i = 0; i < 60; i++) { const ph = (rr() + t * 1.6) % 1; const x = sx + ph * s * 40 + rr() * s * 8, y = sy + ph * ph * s * 120 + rr() * s * 4; ctx.fillStyle = `rgba(190,225,255,${0.55 * (1 - ph * 0.6)})`; ctx.beginPath(); ctx.arc(x, y, s * 1.3, 0, 7); ctx.fill(); }
+  ctx.restore();
+  // foreground blurred flowers
+  softLayer(ctx, W, H, 0.25, 2, c => gardenBed(c, W, H + 20, t, 66, s * 0.8, { n: 10 }));
+  petals(ctx, W, H, t, 10, ['#F3D27A', '#E7A6B9'], 8, 6 * W / 1080);
+  motes(ctx, W, H, t, 20, '#FFF0B0', 3, 2.5 * W / 1080, 0.5);
+  wash(ctx, W, H, '#7DB35A', 0.12);
+}
+
+// 5. Dusk — the imagined flower (blue-green twilight, gold hope)
+function sceneDusk(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#1E2C4A'], [0.5, '#3E5A72'], [0.75, '#8C8A7A'], [1, '#C9A06A']]);
+  hills(ctx, W, g - H * 0.02, H * 0.06, '#2E4A4A', 13, 0.9);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#24382C'], [1, '#101A14']]); ctx.fillRect(0, g, W, H - g);
+  gardenBed(ctx, W, g + 4, t, 51, s * 0.32, { n: 28, cols: ['#6E7FB8', '#8E9AC9', '#C9B37A', '#9FB0C8'] });
+  const dx = W * 0.36, dy = g + H * 0.05;
+  person(ctx, W, H, { who: 'daniel', x: dx, y: dy, s, face: 1, pose: 'kneel', armF: [0.8, 1.25], armB: [0.3, 0.6], tilt: 0.14, look: 1, expr: 'smile', eyes: 'open', light: { dir: 1, color: '#F3D27A', a: 0.4 }, shade: 0.45, shadeColor: '#0C1A2A' });
+  // empty patch & imagined flower
+  const fx = dx + s * 75, fy = dy - s * 2;
+  ctx.fillStyle = '#3A2A1E'; ctx.beginPath(); ctx.ellipse(fx, fy, s * 18, s * 4, 0, 0, 7); ctx.fill();
+  const im = o.static ? 1 : smooth(1.2, 3.5, t);
+  ctx.save(); ctx.globalAlpha = 0.25 + im * 0.65; ctx.shadowColor = '#FFE08A'; ctx.shadowBlur = s * 14;
+  flower(ctx, fx, fy, s * 62 * (0.5 + 0.5 * im), '#FFD86A', im, Math.sin(t) * 0.2, { petals: 8, size: 1.3, stem: '#BFD39A', leaf: '#BFD39A', center: '#FFF2C0' });
+  ctx.restore();
+  glow(ctx, fx, fy - s * 62, s * 90 * (0.6 + im * 0.6), '#FFD86A', 0.22 * im);
+  motes(ctx, W, H, t, 30, '#FFE08A', 31, 2.8 * W / 1080, 0.8, [0, g - H * 0.3, W, H * 0.45]); // fireflies
+  wash(ctx, W, H, '#2A5A6A', 0.15);
+}
+
+// 6. The conversation — AMBER evening
+function sceneTalk(ctx, W, H, t, o = {}) {
+  const { v, s } = L(W, H, v0(W, H) ? 0.85 : 0.9);
+  sky(ctx, W, H, [[0, '#3A2418'], [0.6, '#5E3A24'], [1, '#2A1A10']]);
+  const fl = v ? H * 0.8 : H * 0.9;
+  // lamp
+  const lx = W * 0.88, ly = v ? H * 0.42 : H * 0.36;
+  ctx.fillStyle = '#2A1A10'; ctx.fillRect(lx - 3, ly, 6, fl - ly);
+  ctx.fillStyle = '#F2C27A'; ctx.beginPath(); ctx.moveTo(lx - W * 0.05, ly); ctx.lineTo(lx + W * 0.05, ly); ctx.lineTo(lx + W * 0.035, ly - W * 0.07); ctx.lineTo(lx - W * 0.035, ly - W * 0.07); ctx.fill();
+  glow(ctx, lx, ly - W * 0.03, W * 0.9, '#FFB560', 0.42);
+  // plant
+  leafCluster(ctx, W * 0.1, fl - s * 110, s * 50, '#2E3A22', t * 0.3, 5, 22);
+  ctx.fillStyle = '#4A3020'; ctx.fillRect(W * 0.07, fl - s * 30, s * 28, s * 30);
+  ctx.fillStyle = vgrad(ctx, fl, H, [[0, '#2E1C12'], [1, '#150C07']]); ctx.fillRect(0, fl, W, H - fl);
+  // sofa
+  const sx = W * 0.5, sy = fl - s * 6;
+  ctx.fillStyle = '#7A5A44'; ctx.beginPath(); ctx.roundRect(sx - s * 130, sy - s * 98, s * 260, s * 60, s * 18); ctx.fill();
+  const gap = o.gap === undefined ? 1 : o.gap;
+  const dX = sx - s * (34 + 22 * gap), nX = sx + s * (34 + 22 * gap);
+  person(ctx, W, H, { who: 'daniel', x: dX - s * 30, y: sy + s * 4, s, face: 1, pose: 'sit', armF: [0.5, 1.55 + Math.sin(t * 1.2) * 0.12], armB: [0.2, 1.3], tilt: 0.05, look: 1, expr: o.dExpr || 'smile', eyes: 'open', light: { dir: 1, color: '#FFC27A', a: 0.5 } });
+  person(ctx, W, H, { who: 'naomi', x: nX + s * 30, y: sy + s * 4, s, face: -1, pose: 'sit', armF: [0.2, 2.95], armB: [0.3, 1.3], tilt: 0.06, look: 1, expr: o.nExpr || 'think', eyes: 'open', light: { dir: -1, color: '#FFC27A', a: 0.5 } });
+  ctx.fillStyle = '#8A6A52'; ctx.beginPath(); ctx.roundRect(sx - s * 140, sy - s * 46, s * 280, s * 40, s * 12); ctx.fill();
+  ctx.fillStyle = '#6A4A36'; [[-1], [1]].forEach(([d]) => { ctx.beginPath(); ctx.roundRect(sx + d * s * 140 - s * 18, sy - s * 82, s * 36, s * 78, s * 12); ctx.fill(); });
+  // the space between: drifting light
+  motes(ctx, W, H, t, 16, '#FFE3A0', 44, 3 * W / 1080, 0.8, [sx - s * 30, sy - s * 160, s * 60, s * 120]);
+  glow(ctx, sx, sy - s * 100, s * 50, '#FFE3A0', 0.12 + 0.05 * Math.sin(t * 1.3));
+  wash(ctx, W, H, '#FF9040', 0.15);
+}
+
+// 7. Shared possibilities — GOLD + GREEN, flower grows between them
+function sceneTogether(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#F2C988'], [0.5, '#FBE3B0'], [1, '#E9C27E']]);
+  const sx = W * 0.5, sy = g - H * 0.16;
+  rays(ctx, sx, sy, Math.max(W, H) * 1.1, t, '#FFF0C0', 0.1, 18);
+  sun(ctx, sx, sy, W * 0.06, 1);
+  leafCluster(ctx, W * 0.02, g - H * 0.25, W * 0.28, '#7C9A5A', t * 0.5, 12, 50); leafCluster(ctx, W * 1.0, g - H * 0.27, W * 0.3, '#7A985A', t * 0.5, 14, 50);
+  hills(ctx, W, g, H * 0.04, '#9AB276', 17, 1.2);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#6E8A4E'], [1, '#33461F']]); ctx.fillRect(0, g, W, H - g);
+  gardenBed(ctx, W, g + 4, t, 71, s * 0.34, { n: 46 });
+  const by = g + H * 0.05;
+  const grow = o.static ? 1 : smooth(0.6, 4.2, t);
+  person(ctx, W, H, { who: 'daniel', x: W * 0.5 - s * 62, y: by, s, face: 1, pose: 'kneel', armF: [0.85, 1.2], armB: [0.4, 0.9], tilt: 0.1 - grow * 0.12, look: 1, expr: grow > 0.7 ? 'grin' : 'smile', eyes: 'open', light: { dir: 1, color: '#FFE3A0', a: 0.5 } });
+  person(ctx, W, H, { who: 'naomi', x: W * 0.5 + s * 62, y: by, s, face: -1, pose: 'kneel', armF: [0.85, 1.25], armB: [0.4, 0.9], tilt: 0.1 - grow * 0.12, look: 1, expr: grow > 0.7 ? 'grin' : 'smile', eyes: 'open', light: { dir: 1, color: '#FFE3A0', a: 0.5 } });
+  const fx = W * 0.5, fy = by - s * 2;
+  ctx.save(); ctx.shadowColor = '#FFE08A'; ctx.shadowBlur = s * 10 * grow;
+  flower(ctx, fx, fy, s * 70 * (0.15 + 0.85 * easeOut(grow)), '#FFC94A', easeOut(clamp(grow * 1.4 - 0.4)), Math.sin(t) * 0.15, { petals: 8, size: 1.3, center: '#FFF2C0' });
+  ctx.restore();
+  glow(ctx, fx, fy - s * 70, s * 110 * grow, '#FFE08A', 0.25 * grow);
+  softLayer(ctx, W, H, 0.25, 2.2, c => gardenBed(c, W, H + 30, t, 88, s * 0.85, { n: 9 }));
+  petals(ctx, W, H, t, 16, ['#F3D27A', '#E7A6B9', '#FFFFFF'], 18, 6 * W / 1080);
+  motes(ctx, W, H, t, 40, '#FFF0B0', 7, 3 * W / 1080, 0.7);
+  wash(ctx, W, H, '#FFB347', 0.14);
+}
+
+// 8. End card
+function sceneEnd(ctx, W, H, t, o = {}) {
+  sky(ctx, W, H, [[0, '#2A1A12'], [0.55, '#6A4022'], [1, '#C98A4A']]);
+  rays(ctx, W / 2, H * 0.62, Math.max(W, H), t, '#FFD98A', 0.06, 14);
+  glow(ctx, W / 2, H * 0.62, W * 0.9, '#FFC877', 0.35);
+  petals(ctx, W, H, t, 14, ['#F3D27A', '#E7A6B9'], 28, 6 * W / 1080);
+  motes(ctx, W, H, t, 40, '#FFE3A0', 9, 3 * W / 1080, 0.7);
+}
+
+// 9. Noticing — Daniel arrives with groceries (carousel)
+function sceneCare(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#E9C38E'], [1, '#B8794A']]);
+  // door & house
+  const dx = W * 0.68; ctx.fillStyle = '#C9A57A'; ctx.fillRect(dx - s * 10, g - s * 230, W, s * 230);
+  ctx.fillStyle = '#6A4A30'; ctx.fillRect(dx + s * 20, g - s * 190, s * 80, s * 190);
+  ctx.fillStyle = '#FFE4B0'; ctx.fillRect(dx + s * 20, g - s * 190, s * 30, s * 190); glow(ctx, dx + s * 35, g - s * 100, s * 160, '#FFD48A', 0.35);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#8A6A4A'], [1, '#4A3424']]); ctx.fillRect(0, g, W, H - g);
+  gardenBed(ctx, dx - s * 10, g + 4, t, 5, s * 0.3, { n: 12 });
+  person(ctx, W, H, { who: 'naomi', x: dx + s * 40, y: g + s * 4, s, face: -1, pose: 'stand', armF: [0.35, 2.6], armB: [0.05, 0.05], tilt: -0.05, look: 1, expr: 'smile', eyes: 'open', light: { dir: 1, color: '#FFD48A', a: 0.4 } });
+  person(ctx, W, H, { who: 'daniel', x: W * 0.36, y: g + s * 8, s, face: 1, pose: 'stand', armF: [0.45, 1.75], armB: [0.35, 1.6], tilt: 0.04, look: 1, expr: 'grin', eyes: 'open', light: { dir: 1, color: '#FFD48A', a: 0.5 },
+    prop: (c, aF) => { const h = aF[2]; c.fillStyle = '#C9A06A'; c.beginPath(); c.roundRect(h[0] - 22, h[1] - 26, 36, 40, 3); c.fill(); c.fillStyle = '#5E8E44'; c.beginPath(); c.ellipse(h[0] - 10, h[1] - 30, 6, 10, -0.3, 0, 7); c.fill(); c.fillStyle = '#E58F3A'; c.beginPath(); c.arc(h[0] + 4, h[1] - 28, 6, 0, 7); c.fill(); c.fillStyle = '#E9D8B0'; c.fillRect(h[0] - 4, h[1] - 38, 6, 14); } });
+  motes(ctx, W, H, t, 20, '#FFE3A0', 6, 2.5 * W / 1080, 0.5);
+  wash(ctx, W, H, '#FF9E4A', 0.15);
+}
+
+if (typeof window !== 'undefined') Object.assign(window, { PAL, CAST, person, caption, smallcaps, title, grain, vignette, wash, glow, sceneDawn, sceneFamily, sceneRain, sceneWater, sceneDusk, sceneTalk, sceneTogether, sceneEnd, sceneCare, smooth, clamp, lerp, ease, easeOut, hexA, rgrad, vgrad, mix });
+
+// Extra booklet scenes in the shared style (uses helpers from art.js)
+function stars2(ctx, W, H, n, seed, h) { const r = rng(seed); for (let i = 0; i < n; i++) { ctx.fillStyle = `rgba(235,242,255,${0.3 + r() * 0.6})`; ctx.beginPath(); ctx.arc(r() * W, r() * h, (0.6 + r() * 1.4) * W / 1080 * 2, 0, 7); ctx.fill(); } }
+function armchair(ctx, cx, cy, s, c1, c2) { ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(cx - s * 62, cy - s * 120, s * 40, s * 120, s * 10); ctx.fill(); ctx.fillStyle = c2; ctx.beginPath(); ctx.roundRect(cx - s * 58, cy - s * 52, s * 110, s * 44, s * 10); ctx.fill(); }
+function floorLamp(ctx, W, lx, ly, fl, a = 0.4) { ctx.fillStyle = '#2A1A10'; ctx.fillRect(lx - 3, ly, 6, fl - ly); ctx.fillStyle = '#F2C27A'; ctx.beginPath(); ctx.moveTo(lx - W * 0.05, ly); ctx.lineTo(lx + W * 0.05, ly); ctx.lineTo(lx + W * 0.035, ly - W * 0.07); ctx.lineTo(lx - W * 0.035, ly - W * 0.07); ctx.fill(); glow(ctx, lx, ly - W * 0.03, W * 0.8, '#FFB560', a); }
+
+// Two kinds of light in one room: Naomi in warm lamplight, Daniel in blue moonlight, still smiling
+function sceneSplit(ctx, W, H, t, o = {}) {
+  const { v, s } = L(W, H, 0.95); const fl = v ? H * 0.8 : H * 0.9;
+  const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#8A5230'); g.addColorStop(0.45, '#5A4048'); g.addColorStop(0.6, '#2C4060'); g.addColorStop(1, '#1A2740'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  floorLamp(ctx, W, W * 0.1, v ? H * 0.42 : H * 0.36, fl, 0.42);
+  const wx = W * 0.66, wy = H * 0.12, ww = W * 0.28, wh = H * 0.3;
+  ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#1E2E4C'], [1, '#3C5678']]); ctx.fillRect(wx, wy, ww, wh);
+  ctx.save(); ctx.beginPath(); ctx.rect(wx, wy, ww, wh); ctx.clip(); stars2(ctx, W, H, 14, 5, H); ctx.fillStyle = '#EEF4FB'; ctx.beginPath(); ctx.arc(wx + ww * 0.62, wy + wh * 0.3, W * 0.025, 0, 7); ctx.fill(); ctx.restore();
+  glow(ctx, wx + ww * 0.62, wy + wh * 0.3, W * 0.2, '#BFD3EE', 0.25);
+  ctx.strokeStyle = '#0E1626'; ctx.lineWidth = W * 0.012; ctx.strokeRect(wx, wy, ww, wh); ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.stroke();
+  ctx.fillStyle = vgrad(ctx, fl, H, [[0, '#2A2228'], [1, '#100C10']]); ctx.fillRect(0, fl, W, H - fl);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,190,120,0.12)'; ctx.beginPath(); ctx.ellipse(W * 0.28, fl + s * 6, W * 0.24, s * 10, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(160,190,230,0.1)'; ctx.beginPath(); ctx.ellipse(W * 0.72, fl + s * 6, W * 0.24, s * 10, 0, 0, 7); ctx.fill(); ctx.restore();
+  person(ctx, W, H, { who: 'naomi', x: W * 0.3, y: fl + s * 4, s, face: 1, pose: 'stand', armF: [0.2, 0.3], armB: [0.1, 0.1], tilt: 0.04, look: 1, expr: 'think', eyes: 'open', light: { dir: -1, color: '#FFC27A', a: 0.5 } });
+  person(ctx, W, H, { who: 'daniel', x: W * 0.72, y: fl + s * 4, s, face: -1, pose: 'stand', armF: [0.15, -2.55], armB: [0.1, 0.15], tilt: -0.08, look: 1, expr: 'smile', eyes: 'open', light: { dir: 1, color: '#FFD98A', a: 0.55 }, shade: 0.4, shadeColor: '#0C1530' });
+  glow(ctx, W * 0.72, fl - s * 150, s * 70, '#FFD98A', 0.16 + 0.04 * Math.sin(t * 1.4));
+  motes(ctx, W, H, t, 10, '#FFE3A0', 15, 2.4 * W / 1080, 0.5, [W * 0.4, fl - s * 200, W * 0.2, s * 160]);
+  wash(ctx, W, H, '#3A4A7A', 0.12);
+}
+
+// Naomi ready to go out, city light at the door; Daniel watching from his chair with a gold lamp beside him
+function sceneDoor(ctx, W, H, t, o = {}) {
+  const { v, s } = L(W, H, 0.95); const fl = v ? H * 0.8 : H * 0.9;
+  sky(ctx, W, H, [[0, '#2E1C14'], [1, '#4A2E1E']]);
+  const dx = W * 0.6, dw = W * 0.3, dy = fl - s * 230;
+  ctx.fillStyle = vgrad(ctx, dy, fl, [[0, '#1A2A48'], [1, '#2C3E60']]); ctx.fillRect(dx, dy, dw, fl - dy);
+  bokeh(ctx, W, H, t, 26, ['#FFCF86', '#FFE6B5', '#F59D6A', '#9DB4D6'], 71, W * 0.01, W * 0.035, 0.45, [dx, dy, dw, fl - dy]);
+  ctx.strokeStyle = '#1A0F0B'; ctx.lineWidth = W * 0.014; ctx.strokeRect(dx, dy, dw, fl - dy);
+  ctx.fillStyle = vgrad(ctx, fl, H, [[0, '#24160E'], [1, '#100A06']]); ctx.fillRect(0, fl, W, H - fl);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,200,140,0.1)'; ctx.beginPath(); ctx.moveTo(dx, fl); ctx.lineTo(dx + dw, fl); ctx.lineTo(dx + dw + W * 0.1, H); ctx.lineTo(dx - W * 0.2, H); ctx.fill(); ctx.restore();
+  person(ctx, W, H, { who: 'naomi', x: dx + dw * 0.5, y: fl + s * 2, s, face: 1, pose: 'stand', armF: [2.5, 3.1], armB: [0.1, 0.1], tilt: -0.04, look: 1, expr: 'smile', eyes: 'open', light: { dir: -1, color: '#FFCF86', a: 0.5 } });
+  const cx = W * 0.24;
+  armchair(ctx, cx, fl, s, '#5A3A2A', '#6A4632');
+  const bx = cx + s * 80, by = fl - s * 48; ctx.fillStyle = '#2A2018'; ctx.fillRect(bx - s * 22, by, s * 44, s * 6); ctx.fillRect(bx - s * 3, by, s * 6, s * 48);
+  ctx.fillStyle = '#F2C27A'; ctx.beginPath(); ctx.moveTo(bx - s * 12, by); ctx.lineTo(bx + s * 12, by); ctx.lineTo(bx + s * 8, by - s * 18); ctx.lineTo(bx - s * 8, by - s * 18); ctx.fill(); glow(ctx, bx, by - s * 10, s * 130, '#FFC86A', 0.4);
+  person(ctx, W, H, { who: 'daniel', x: cx, y: fl, s, face: 1, pose: 'sit', armF: [0.4, 1.4], armB: [0.5, 1.3], tilt: 0.02, look: 1, expr: 'soft', eyes: 'open', light: { dir: 1, color: '#FFC46A', a: 0.55 } });
+  wash(ctx, W, H, '#FF9040', 0.1);
+}
+
+// Dusk hill under the first stars; Daniel looks up, hand on heart, remembering
+function sceneStars(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#0E1830'], [0.55, '#33456E'], [0.85, '#7A6A8E'], [1, '#C98F7A']]);
+  stars2(ctx, W, H, 90, 81, g * 0.8);
+  const sh = (t * 0.25) % 1; ctx.strokeStyle = `rgba(235,242,255,${0.6 * (1 - sh)})`; ctx.lineWidth = 2 * W / 1080; ctx.beginPath(); ctx.moveTo(W * (0.7 + sh * 0.15), H * (0.12 + sh * 0.05)); ctx.lineTo(W * (0.78 + sh * 0.15), H * (0.15 + sh * 0.05)); ctx.stroke();
+  hills(ctx, W, g - H * 0.03, H * 0.08, '#25304E', 82, 0.9);
+  hills(ctx, W, g + H * 0.01, H * 0.05, '#18203A', 83, 1.3);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#141B30'], [1, '#0A0E1A']]); ctx.fillRect(0, g, W, H - g);
+  person(ctx, W, H, { who: 'daniel', x: W * 0.55, y: g + H * 0.04, s, face: -1, pose: 'stand', armF: [0.15, -2.55], armB: [0.1, 0.15], tilt: -0.3, look: 1, expr: 'smile', eyes: 'open', light: { dir: 1, color: '#FFD98A', a: 0.5 }, shade: 0.45, shadeColor: '#0C1530' });
+  glow(ctx, W * 0.55, g - s * 120, s * 90, '#FFD98A', 0.14 + 0.04 * Math.sin(t * 1.4));
+  motes(ctx, W, H, t, 26, '#FFE08A', 31, 2.6 * W / 1080, 0.8, [0, g - H * 0.25, W, H * 0.35]);
+  wash(ctx, W, H, '#2A4A8A', 0.14);
+}
+
+// Rain on one side, sunlight breaking through on the other; Daniel's face lifted toward it
+function sceneBreak(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  const gr = ctx.createLinearGradient(0, 0, W, H * 0.8); gr.addColorStop(0, '#2C4566'); gr.addColorStop(0.5, '#7D8EA0'); gr.addColorStop(1, '#F7D892'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  const sx = W * 0.84, sy = H * 0.14; rays(ctx, sx, sy, Math.max(W, H) * 1.2, t, '#FFF0C0', 0.11, 16); sun(ctx, sx, sy, W * 0.045, 1);
+  ctx.fillStyle = 'rgba(40,58,85,0.85)'; [[0.1, 0.12, 0.2], [0.3, 0.09, 0.16], [0.5, 0.13, 0.14]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.ellipse(W * x, H * y, W * r, H * 0.06, 0, 0, 7); ctx.fill(); });
+  ctx.save(); ctx.globalAlpha = 0.18; ctx.lineWidth = W * 0.012; ['#F7C7D8', '#FFE7A0', '#BFE0B0', '#AFC8F0'].forEach((c, i) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(W * 0.55, g + H * 0.05, W * (0.48 - i * 0.014), Math.PI * 1.05, Math.PI * 1.75); ctx.stroke(); }); ctx.restore();
+  rain(ctx, 0, H * 0.12, W * 0.6, g, t, 120, 4);
+  hills(ctx, W, g, H * 0.04, '#5E6E52', 92, 1.1);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#4A5A3E'], [1, '#232C1C']]); ctx.fillRect(0, g, W, H - g);
+  gardenBed(ctx, W, g + 6, t, 93, s * 0.3, { n: 22 });
+  person(ctx, W, H, { who: 'daniel', x: W * 0.46, y: g + H * 0.04, s, face: 1, pose: 'stand', armF: [1.9, 2.3], armB: [0.1, 0.15], tilt: -0.28, look: 1, expr: 'grin', eyes: 'closed', light: { dir: 1, color: '#FFE3A0', a: 0.6 } });
+  motes(ctx, W, H, t, 26, '#FFF0B0', 94, 2.8 * W / 1080, 0.7, [W * 0.5, 0, W * 0.5, g]);
+  wash(ctx, W, H, '#FFB347', 0.1);
+}
+
+// Sunrise on a hilltop, arms raised: his source is Jesus
+function sceneSunrise(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#E9A84A'], [0.55, '#F8D892'], [1, '#FBEFD0']]);
+  const sx = W * 0.5, sy = g - H * 0.1; rays(ctx, sx, sy, Math.max(W, H) * 1.2, t, '#FFF0C0', 0.13, 22); sun(ctx, sx, sy, W * 0.08, 1);
+  hills(ctx, W, g - H * 0.04, H * 0.06, '#E2B866', 112, 0.8); hills(ctx, W, g, H * 0.05, '#C99543', 113, 1.2);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#9A6A30'], [1, '#4A3216']]); ctx.fillRect(0, g, W, H - g);
+  grass(ctx, W, g + 10, H * 0.05, '#6A4A20', t, 114, 0.7);
+  person(ctx, W, H, { who: 'daniel', x: W * 0.5, y: g + H * 0.035, s, face: 1, pose: 'stand', armF: [2.75, 3.0], armB: [2.6, 2.95], tilt: -0.32, look: 1, expr: 'laugh', eyes: 'closed', light: { dir: -1, color: '#FFE6A6', a: 0.65 } });
+  motes(ctx, W, H, t, 40, '#FFF0B0', 115, 3 * W / 1080, 0.7);
+  wash(ctx, W, H, '#FFB347', 0.16);
+}
+
+// One golden flower in the light, a new sprout beside it
+function sceneFlower(ctx, W, H, t, o = {}) {
+  const { v, s, g } = L(W, H);
+  sky(ctx, W, H, [[0, '#E9B860'], [0.6, '#F8E3AE'], [1, '#E9DDA8']]);
+  rays(ctx, W / 2, H * 0.1, Math.max(W, H) * 1.1, t, '#FFF0C0', 0.12, 18); sun(ctx, W / 2, H * 0.1, W * 0.05, 1);
+  hills(ctx, W, g, H * 0.03, '#C9B06A', 162, 1);
+  ctx.fillStyle = vgrad(ctx, g, H, [[0, '#6A4A26'], [1, '#2E2010']]); ctx.fillRect(0, g, W, H - g);
+  const fx = W / 2, fy = g + H * 0.03, fs = Math.min(W, H);
+  ctx.fillStyle = '#3E2A16'; ctx.beginPath(); ctx.ellipse(fx, fy, fs * 0.12, fs * 0.02, 0, 0, 7); ctx.fill();
+  glow(ctx, fx, fy - fs * 0.32, fs * 0.35, '#FFE08A', 0.35 + 0.05 * Math.sin(t * 1.3));
+  ctx.save(); ctx.shadowColor = '#FFE08A'; ctx.shadowBlur = fs * 0.03;
+  flower(ctx, fx, fy, fs * 0.36, '#FFC94A', 1, Math.sin(t * 0.8) * 0.15, { petals: 8, size: 1.3, center: '#E08A2E' });
+  ctx.restore();
+  flower(ctx, fx + fs * 0.12, fy, fs * 0.06, '#7DB35A', 0, Math.sin(t) * 0.2);
+  ctx.fillStyle = '#7DB35A'; [[-1], [1]].forEach(([d]) => { ctx.beginPath(); ctx.ellipse(fx + fs * 0.12 + d * fs * 0.012, fy - fs * 0.06, fs * 0.014, fs * 0.006, d * 0.5, 0, 7); ctx.fill(); });
+  petals(ctx, W, H, t, 12, ['#F3D27A', '#E7A6B9'], 28, 6 * W / 1080);
+  motes(ctx, W, H, t, 36, '#FFF0B0', 163, 3 * W / 1080, 0.7);
+  wash(ctx, W, H, '#FFB347', 0.12);
+}
+
+</script>
+<script>
+{
+const STORY = [{"t": "Two people, one life", "p": ["Daniel and Naomi had been together for nearly seven years. From the outside, their life appeared beautiful. They had a family, a comfortable home, memories from traveling together, and countless photographs of moments filled with laughter.", "They had grown considerably since they first met. Life had taught them patience, challenged their perspectives, and given them opportunities to become better versions of themselves.", "Daniel was grateful for the life they had built, but somewhere beneath that gratitude lived a quiet loneliness that he struggled to explain.", "It wasn't the loneliness of being physically alone. Naomi was there. They ate together, slept beside one another, raised their children, and shared experiences.", "Yet something within him occasionally felt isolated.", "He often wondered how two people could share so much of their lives and still have so much unexplored space between their hearts.", "It wasn't a complaint about the life he had been given. Daniel understood that life was an extraordinary collection of experiences, each carrying the potential to reveal something about ourselves, others, and the nature of love.", "He was simply curious about what their connection could become and why, despite everything they shared, there was still a depth of togetherness he longed to experience."]}, {"t": "The joy within Daniel", "p": ["Despite the loneliness Daniel sometimes experienced, he was not an unhappy man.", "Those who knew him would often describe him as naturally joyous. He laughed freely, found beauty in ordinary moments, enjoyed the differences between people, and approached life with a genuine curiosity about what each experience could teach him.", "His joy was not a performance designed to conceal his pain. Nor was it dependent upon the circumstances surrounding him.", "It originated from something deeper.", "Through his relationship with Jesus, Daniel had developed an understanding of life that allowed him to experience pain without surrendering his peace to it.", "He understood that human beings were imperfect, that their perspectives were influenced by their experiences, and that much of what people did originated from places within themselves they had not yet fully explored.", "He included himself in that understanding.", "He didn't expect everyone to understand life as he did.", "He didn't expect people to arrive at the same realizations at the same time.", "And he didn't believe that another person's inability to understand him diminished their value or made them less deserving of love.", "Daniel believed that every person who entered his life, whether for a moment, a season, or a lifetime, presented an opportunity for growth and betterment.", "Sometimes he would learn from them.", "Sometimes they would learn from him.", "Sometimes neither would recognize the significance of their connection until much later in life.", "But he believed that even the most difficult experiences could produce something beautiful when approached with an open heart.", "This was why Daniel could experience emotional pain and still laugh wholeheartedly.", "Why he could feel disappointed and still express genuine affection.", "Why he could recognize an imbalance within a relationship without allowing resentment to determine how he treated another person.", "His forgiveness was not dependent upon receiving an apology. His kindness was not dependent upon being treated kindly. His joy was not dependent upon everything unfolding according to his desires.", "These things were expressions of what Jesus continued to cultivate within him.", "Daniel did not need sympathy.", "He was not searching for someone to rescue him from his circumstances.", "He was simply trying to understand what those circumstances were revealing to him and what could become of the connection he shared with Naomi.", "There was a difference between a man searching for happiness through another person and a man who already possessed joy but desired to experience the beauty of sharing it more deeply with someone he loved.", "Daniel was the latter."]}, {"t": "The nature of his love", "p": ["Daniel had always been someone who noticed things.", "When he first met Naomi, she was going through a difficult period in her life. Her car needed repairs, her refrigerator was nearly empty, and she was struggling to balance her responsibilities.", "Without being asked, Daniel arranged to have her car repaired and brought food to her home.", "He wasn't trying to impress her. He wasn't attempting to establish his value or create a sense of obligation. He simply saw someone with a need, and something within his heart moved him to meet it.", "That was how Daniel understood love.", "To him, love was more than a feeling. It was an awareness of another person's existence, an attentiveness to their needs, and a willingness to act upon that awareness.", "As their relationship developed, that part of him remained.", "Every morning, after thanking Jesus for blessing him with another day, his thoughts naturally turned toward Naomi.", "He wondered how she was feeling, what might make her smile, what burdens he could remove from her life, and what experiences they could share.", "Throughout his day, even while occupied with his own responsibilities, his thoughts would frequently return to her and their family.", "Sometimes he would see something that reminded him of her.", "Sometimes he would think of somewhere he wanted to take her.", "Sometimes he would simply wonder whether she was having a good day.", "When her family encountered difficulties, he extended that same care toward them. Their children became central to his decisions, regardless of whether they were biologically his.", "He worked, planned, sacrificed, and provided, not because he expected recognition, but because their happiness mattered to him.", "Over the years, Daniel carried much of the financial responsibility for their household. He created opportunities for their family to travel, experience new things, and build memories together.", "When difficulties arose within Naomi's extended family, Daniel often found himself looking for ways to help there as well.", "He didn't keep a record of these things.", "He didn't believe that love should become a ledger in which every contribution created a debt that another person was obligated to repay.", "In many ways, the opportunity to give was itself a source of joy.", "But as the years passed, Daniel began to wonder what it would feel like to be on the receiving end of that same intentionality.", "Not necessarily through money, gifts, or grand gestures.", "Just through the quiet experience of being thought of."]}, {"t": "The question he couldn't answer", "p": ["One morning, while sitting alone with his thoughts, Daniel asked himself a question.", "When was the last time Naomi did something simply because she wanted to make me, as a man and an individual, feel loved, desired, appreciated, or special?", "Not because he had requested it.", "Not because a birthday or anniversary required it.", "Not because she was responding to something he had done for her.", "Not because it was part of her responsibilities within their household.", "Simply because he had crossed her mind, and something within her heart moved her to act.", "Daniel sat with that question for a long time.", "What troubled him wasn't that he couldn't remember an expensive gift or an elaborate experience.", "It was that he couldn't remember the feeling.", "He wasn't looking for someone to repay him for everything he had done. Love, in his understanding, was not a transaction.", "He simply wanted to experience what it felt like to be intentionally considered by the person he loved.", "To receive an unexpected message.", "To have an evening planned for him.", "To be asked about something that weighed heavily on his mind.", "To have someone notice his exhaustion before he had to explain it.", "To experience affection that he had not initiated.", "To feel that another person was curious about the world that existed within him.", "These were small things, but to Daniel, they carried extraordinary meaning.", "They communicated something that material possessions never could:", "You exist in my thoughts even when you are not standing in front of me.", "Daniel wondered whether Naomi understood how much joy a seemingly insignificant gesture could bring him.", "It didn't require money.", "It didn't require elaborate preparation.", "It simply required a moment of intentional consideration.", "Perhaps what he desired most was not the action itself, but the thought that had existed within her heart before the action occurred.", "Because it was that thought that would allow him to feel that the connection existed within both of them, even when they were apart."]}, {"t": "Two different experiences of love", "p": ["Naomi loved Daniel, but her experience of their relationship was different.", "To her, their shared home, family, companionship, and commitment were evidence of their connection.", "They spent time together. They traveled together. They talked about their future. She felt secure in the life they had created.", "She didn't necessarily recognize how much of that experience originated through Daniel's initiative.", "When they went somewhere together, Daniel often made the arrangements.", "When something needed attention, Daniel usually noticed it.", "When their relationship encountered difficulties, Daniel was often the one who initiated the conversation.", "Over time, these things became normal.", "What Daniel experienced as continuous emotional investment, Naomi may have experienced simply as the natural rhythm of their relationship.", "Neither had deliberately sat down and chosen these roles.", "They had gradually developed through thousands of small moments until the pattern became familiar to both of them.", "The difficulty was that what felt normal to Naomi had slowly become painful to Daniel.", "Daniel also recognized that there might be ways Naomi expressed love that he had not fully understood or appreciated. He didn't believe that two people needed to express love identically.", "In fact, he appreciated the differences between human beings.", "He believed those differences created opportunities to experience things that would otherwise remain inaccessible to us.", "If everyone thought, felt, and expressed themselves identically, there would be far less opportunity to learn from one another.", "But there was a difference between loving differently and feeling that the responsibility for cultivating emotional connection rested primarily on one person.", "He wasn't searching for someone who would mirror his every action.", "He was searching for someone who would bring her own unique energy into their connection.", "Perhaps Naomi possessed ways of expressing love that Daniel had never experienced before.", "Perhaps there were beautiful dimensions of her heart that neither of them had fully explored.", "That possibility excited him.", "He didn't want their differences to disappear.", "He wanted to discover what those differences could create when both were intentionally directed toward one another."]}, {"t": "When explanations replace understanding", "p": ["There were moments when Daniel tried to express his feelings.", "Sometimes he would tell Naomi that something she said or did had hurt him.", "Naomi would explain why she had done it. She would describe the circumstances, what she had intended, or why she believed her actions were reasonable.", "Often, her explanations made sense.", "But Daniel wasn't necessarily questioning her intentions.", "He was trying to share the impact.", "He didn't need her to confess to being a terrible person. He didn't need to win an argument or establish that his perspective was superior.", "He simply wanted to hear something like:", "“I didn't realize that made you feel that way. I'm sorry. Help me understand.”", "To Daniel, those words would have represented a willingness to enter his emotional experience, even if Naomi experienced the situation differently.", "He believed that two people could acknowledge each other's pain without abandoning their own perspectives.", "An explanation could provide understanding of why something happened, but an explanation alone did not necessarily provide emotional healing.", "Sometimes, the most meaningful response was not to explain why an action was justified, but to consider how that action affected the heart of someone you loved.", "Daniel believed there was tremendous opportunity for growth in asking oneself a simple question:", "Regardless of the circumstances surrounding my actions, was there something I could have done differently to create a better outcome?", "He didn't believe that accountability meant accepting responsibility for every emotion another person experienced.", "Rather, it meant being willing to examine one's own contribution to an experience before becoming entirely occupied with defending one's intentions.", "He tried to apply that same principle to himself.", "Had he communicated his feelings in a way that allowed Naomi to receive them?", "Had his desire to be understood sometimes prevented him from understanding her?", "Had his explanations become so extensive that what he intended as an invitation for connection began to feel like an evaluation of her character?", "These were questions Daniel was willing to explore.", "Nevertheless, their conversations frequently became discussions about whether his feelings were justified.", "Naomi may have believed she was protecting herself from unfair criticism, while Daniel felt that he was being asked to defend the very existence of his pain.", "The more misunderstood he felt, the more deeply he tried to explain himself.", "The more he explained, the more Naomi sometimes felt evaluated.", "And without either of them fully recognizing it, the conversation that was supposed to bring their hearts closer became another experience that separated them.", "Eventually, Daniel began hesitating before expressing his feelings.", "Not because he no longer had feelings to express, but because the process of expressing them had become exhausting.", "He sometimes wondered whether revealing his loneliness would change anything at all.", "Would opening his heart create an opportunity for greater connection, or would it simply leave him feeling more exposed while the underlying dynamic remained unchanged?", "He found himself caught between the desire to be understood and the desire to protect his emotional energy.", "Yet even in those moments, Daniel understood that Naomi was human.", "He understood that defensiveness could originate from many places: fear, previous experiences, misunderstanding, or simply the natural human discomfort of examining oneself.", "He didn't need to condemn her for those possibilities.", "He could forgive her while still desiring a different experience between them.", "Because forgiveness and the desire for growth were not opposing forces."]}, {"t": "The energy beyond their home", "p": ["Daniel loved seeing Naomi happy.", "He appreciated her friendships, her individuality, and the excitement she experienced when spending time with other people.", "But occasionally, he noticed something that stirred an uncomfortable feeling within him.", "He watched her enthusiastically prepare for social gatherings. He saw her initiate plans, coordinate experiences, and put considerable thought into how she presented herself to the world.", "He noticed the clothes she selected, how revealing certain outfits were, and the amount of energy she invested in making herself attractive in environments outside their relationship.", "At times, Daniel wondered how much of that intentionality was connected to the desire to be noticed, admired, and validated by others.", "It wasn't that Daniel didn't want Naomi to feel beautiful or confident. He loved her beauty and enjoyed expressing his admiration for her.", "But there were moments when he wondered whether his admiration still carried any special significance in her heart.", "He wondered why the possibility of receiving attention from the outside world appeared to inspire a level of effort and excitement that he rarely experienced within their relationship.", "To Daniel, there was something sacred about the romantic attention shared between two people who had chosen to build their lives together. He believed that continuing to attract, impress, admire, and pursue one another was part of nurturing that connection.", "He didn't expect Naomi to depend upon him for her self-worth. But he desired to feel that his attention held a unique and meaningful place in her life.", "Instead, there were times when he felt that his admiration had become so familiar and readily available that its significance had become lost among the attention she received from the world.", "Perhaps Naomi simply enjoyed expressing herself through fashion. Perhaps she enjoyed the confidence that came from being noticed. Perhaps she had never considered how these experiences looked or felt from Daniel's perspective.", "He couldn't determine her intentions simply by observing her choices.", "But he couldn't deny what those experiences stirred within his heart either.", "It was particularly painful because Daniel was already struggling with emotional loneliness.", "He rarely experienced Naomi intentionally pursuing his attention, initiating romantic experiences, or expressing a desire to make him feel special.", "Yet he witnessed what appeared to him to be considerable intentionality in how she sought to present herself to others.", "The contrast deepened his loneliness.", "He began to wonder whether people sometimes become so accustomed to receiving love, attention, and admiration at home that they stop recognizing their value, while the unfamiliar attention of the outside world continues to excite them.", "He wondered whether something could gradually lose its perceived value simply because it was consistently available.", "Daniel didn't want to compete with the world for his partner's attention. Nor did he want to control what she wore or demand that she seek his approval.", "He wanted to understand whether they shared the same values regarding romantic attention, how they presented themselves to others, and the importance of intentionally nurturing attraction within their relationship.", "More importantly, he wanted those considerations to come from her heart, not from rules he imposed upon her.", "Because having to demand someone's consideration was fundamentally different from experiencing their genuine desire to consider you.", "He wanted to feel that the admiration of the man who loved her, knew her struggles, shared her burdens, and had chosen to walk through life with her held a significance that the temporary attention of the world could not replace.", "He didn't want her to stop being beautiful in the eyes of the world.", "He wanted to feel that being beautiful in his eyes still meant something special to her.", "He didn't want her world to become smaller.", "He wanted their connection to become deeper."]}, {"t": "A reflection from his past", "p": ["One evening, Daniel began thinking about the relationships he had experienced before Naomi.", "He remembered a woman who had once loved him deeply.", "She had been attentive to his needs, interested in his thoughts, and intentional about making him feel special.", "At the time, Daniel had appreciated her, but he wondered whether he had truly understood what she needed from him in return.", "Had she ever felt alone while loving him?", "Had she ever wondered why he didn't initiate the things that came so naturally to her?", "Had he ever responded to her pain with an explanation when what she needed was understanding?", "Had he become so accustomed to receiving her love that he failed to recognize the energy required to continually express it?", "For the first time, Daniel considered that his present experience might be allowing him to understand something he had previously been unable to see.", "Perhaps he was now standing on the other side of an experience he had once unknowingly created for someone else.", "That realization softened his heart.", "It reminded him that people can cause pain without intending to, receive love without fully recognizing its depth, and become comfortable within relationships that someone else is quietly working to sustain.", "Sometimes, life allows a person to experience a similar situation from an entirely different perspective, revealing something that could not be understood from where they previously stood.", "He didn't view his loneliness as punishment from God.", "Rather, he saw an opportunity to develop a deeper understanding of the human heart.", "Perhaps there was something within this experience that would allow him to become more compassionate, more attentive, and more understanding toward others.", "He even found himself feeling grateful for the opportunity to understand something that had once existed beyond his awareness.", "Not grateful for the pain itself, but grateful for what could emerge from it.", "And as he reflected on the woman from his past, he hoped that wherever life had taken her, she had experienced the love and consideration she deserved.", "Daniel couldn't return to those moments and change who he had been.", "But he could allow what he understood now to influence who he would become."]}, {"t": "What pain could teach him", "p": ["Daniel had come to understand that pain was not necessarily an interruption of life.", "Sometimes, it was part of the very experience through which life became more understandable.", "When he experienced something painful, he would allow himself to feel it. He didn't pretend that his emotions didn't exist, nor did he believe that spiritual strength required him to deny his humanity.", "Instead, he would reflect.", "What is this experience revealing to me?", "What am I learning about myself?", "What am I learning about the hearts of others?", "How can what I learn here allow me to love more deeply, understand more clearly, and become more compassionate?", "He understood that the things he learned would not remain confined to him.", "Every new understanding would influence how he raised his children, how he interacted with Naomi, how he treated strangers, and how he approached every person who crossed his path.", "Growth within one heart could quietly permeate the lives of many others.", "Perhaps a lesson Daniel learned through loneliness would one day allow him to recognize loneliness in someone who had never found the words to express it.", "Perhaps an experience of being misunderstood would teach him to listen more patiently when another person struggled to communicate.", "Perhaps remembering what it felt like to give love without experiencing the same intentionality in return would make him more attentive to the quiet sacrifices of others.", "Nothing needed to be wasted.", "Through Jesus, Daniel believed that even the experiences that brought tears to his eyes could become opportunities for greater love to emerge from his heart.", "He often reflected on the words of Romans:", "And we know that all things work together for good to them that love God, to them who are the called according to his purpose.", "— Romans 8:28", "Daniel didn't understand this to mean that everything that happened in life was inherently good.", "Rather, he believed that even experiences that were painful, disappointing, or difficult to comprehend could contribute to something good through God.", "The circumstances did not have to determine the condition of his heart.", "This did not make pain desirable, nor did it mean he needed to remain in painful circumstances to continue growing.", "It simply meant that pain did not have the final authority over what he became.", "He could acknowledge what hurt him without allowing it to make him bitter.", "He could recognize what was missing without becoming blind to what was present.", "He could desire change without making his peace dependent upon it.", "And he could forgive without pretending that nothing needed to change.", "That was the freedom Daniel had found through his faith."]}, {"t": "The conflict within his heart", "p": ["Daniel's greatest struggle was not deciding whether he loved Naomi.", "He knew that he did.", "His struggle was understanding how to remain faithful to the love God had placed within his heart while acknowledging that some of his emotional needs were not being fulfilled.", "He didn't want disappointment to transform his generosity into resentment.", "He didn't want to become cold simply because he felt emotionally alone.", "He didn't want to stop noticing people's needs or become someone who calculated every act of kindness against what he might receive in return.", "That wasn't who he wanted to become.", "His relationship with Jesus had taught him that love was not something to withhold as punishment. He wanted his actions to originate from his heart, rather than become reactions to the actions of others.", "But Daniel was also human.", "He wanted companionship that extended beyond physical presence.", "He wanted affection that originated independently of his own initiative.", "He wanted someone to explore his heart with the same curiosity that he brought to hers.", "He wanted to experience the beauty of two people intentionally pouring into one another.", "He began to understand that his spiritual capacity to love and his emotional desire for connection were not contradictory.", "His relationship with Jesus could sustain his ability to love, but it could not replace Naomi's participation in their relationship.", "He could grow spiritually on his own.", "Their connection, however, belonged to both of them.", "For years, Daniel had responded to the distance he felt by trying harder.", "He gave more.", "He reflected more.", "He searched for better ways to communicate.", "He attempted to understand Naomi's perspective more deeply, hoping that greater understanding would eventually produce greater connection.", "But he was beginning to realize that no amount of individual effort could independently create something that required two people.", "He could not generate another person's desire.", "He could not manufacture another person's curiosity.", "He could not create genuine reciprocity by continually increasing his own contribution.", "And he couldn't continue measuring the health of their connection solely by his willingness to sustain it.", "He needed to find a middle ground.", "A place where he could remain generous without emotionally exhausting himself.", "A place where he could remain compassionate without neglecting his own feelings.", "A place where he could accept Naomi as an individual without pretending that everything within their relationship was fulfilling.", "A place where protecting his heart did not require hardening it."]}, {"t": "Love without losing himself", "p": ["Daniel never wanted Naomi to mistake his desire for greater connection as a complaint about the life he had been given.", "He was grateful for her.", "Grateful for their children.", "Grateful for their laughter, their differences, their experiences, and even the difficult conversations that had caused him to examine parts of himself he might otherwise never have explored.", "He understood that Naomi's presence in his life had already contributed to his growth in ways that extended far beyond their relationship.", "Through loving her, he had learned more about patience.", "Through their differences, he had learned more about acceptance.", "Through their misunderstandings, he had learned more about communication.", "Through his loneliness, he had learned more about the importance of intentionally considering another person's heart.", "He could appreciate everything the experience had taught him while still acknowledging that there was a deeper connection he desired to experience with her.", "Those two realities could coexist.", "Daniel wasn't asking Naomi to heal him.", "He wasn't asking her to become responsible for his happiness.", "He wasn't asking her to become the source of the love that flowed through him.", "His source was Jesus.", "What Daniel desired was to experience what could emerge when the love within two individuals was intentionally directed toward one another.", "He imagined a connection where both people remained free to be themselves, where neither needed to manufacture affection through obligation, and where the natural desire to bring joy into each other's lives became something they shared.", "He wasn't searching for someone to complete him.", "He was curious about what two people could create together when both freely desired to nurture their connection.", "And even if Naomi's understanding of that connection differed from his own, Daniel knew he could continue loving, learning, forgiving, and growing.", "His spirit did not need to become a reflection of his circumstances.", "Rather, he hoped that the love within his spirit would continue to influence the circumstances and people around him.", "He understood that the greatest evidence of his spiritual growth was not necessarily how he behaved when everything aligned with his desires, but how he continued to love when life presented him with experiences that did not."]}, {"t": "The garden", "p": ["Daniel began thinking about their relationship as a garden.", "For years, he had planted seeds, watered the soil, removed weeds, and protected the plants from storms.", "Naomi enjoyed walking through the garden with him. She appreciated its beauty, found comfort beneath its trees, and enjoyed the fruit it produced.", "Daniel loved sharing those experiences with her.", "There were many mornings when he would walk through the garden, smile at what had grown, and feel grateful for the opportunity to cultivate something beautiful.", "The act of gardening itself brought him joy.", "But sometimes, while watering the garden alone, he wondered whether Naomi desired to cultivate it with him or simply enjoyed what had grown there.", "He didn't expect her to tend the garden exactly as he did.", "Perhaps she would plant different flowers.", "Perhaps she would notice things he overlooked.", "Perhaps her approach would bring something beautiful into the garden that he could never have created alone.", "That was precisely what he desired.", "He didn't need another version of himself.", "He wanted the beauty that could emerge from two different people intentionally contributing to something they both loved.", "He imagined what it would feel like to walk into the garden one morning and discover that Naomi had planted something while he was away.", "Not because he had asked her to.", "Not because she felt obligated.", "Not because she was attempting to repay him for the years he had spent cultivating it.", "Simply because she had been thinking about their garden, and something within her heart moved her to contribute to its growth.", "To Daniel, that single flower might have carried more emotional significance than an entire field of flowers he had planted himself.", "Because every time he looked at it, he would be reminded that he wasn't alone in his desire to see their garden flourish.", "He realized that there was a limit to what the garden could become through his efforts alone.", "Not because he lacked the willingness to continue watering it, but because certain things could only emerge through the participation of both gardeners.", "And even if Naomi never planted that flower, Daniel knew he could still appreciate the beauty that existed within the garden.", "He could still enjoy its fragrance.", "He could still share its fruit.", "He could still find joy in watching things grow.", "His appreciation for what already existed did not eliminate his curiosity about what else could become possible."]}, {"t": "A different conversation", "p": ["One evening, Daniel sat beside Naomi.", "He didn't bring a list of everything he had done over the years.", "He didn't recount every disappointment or try to explain what was wrong with her mindset.", "He didn't want another conversation in which one person felt accused and the other felt unheard.", "Instead, he asked her something he had never quite asked in that way before.", "“Naomi, what do you desire from our connection?”", "She looked at him, uncertain of what he meant.", "“Beyond the home we've built, the responsibilities we share, the experiences we enjoy, and the things we provide for one another. What do you desire from me as a person?”", "He continued.", "“Do you desire to understand my heart more deeply? Are you curious about the things I think about, the things I struggle with, and the things that bring me peace? Do you ever find yourself wanting to create a moment simply because you want me to feel loved?”", "Daniel took a moment before speaking again.", "“I'm not asking you to give me an answer that will make me happy. I genuinely want to understand what connection means to you.”", "Naomi remained quiet.", "For years, she had heard Daniel express his desire for greater connection. But perhaps she had never fully considered what she independently desired from it.", "Daniel continued.", "“I think I've spent so much time trying to communicate what my heart desires that perhaps I haven't given you enough space to express what yours desires.”", "“I want to understand whether you feel emotionally fulfilled with the connection we currently have, or whether there is something deeper that you desire as well.”", "“I don't want to convince you to want something. I don't want you to do things simply because I've explained that you should. I want to understand whether there is something within both of us that desires to nurture this connection.”", "He looked at her.", "“Because I love you, but sometimes I feel alone. And I don't want to spend our lives together without exploring what it could truly mean to feel that we are in this together.”", "“I'm not asking you to match everything I've done. I'm not asking you to become me. I want to experience the things that originate from your heart, in the unique ways that only you can express them.”", "“I also want to understand whether there are things you've needed from me that I haven't recognized, or ways you've been expressing love that I haven't fully appreciated.”", "“I want us both to have the freedom to express what we feel without having to defend the existence of those feelings.”", "Daniel smiled gently.", "“And I want you to understand something else. I'm grateful for you, Naomi. I'm grateful for what we've experienced together and everything those experiences have taught me. This isn't a complaint about who you are or the life we've shared.”", "“I'm not sitting here because I've lost my joy. I'm sitting here because I believe there's an extraordinary amount of joy we could discover together.”", "For once, he didn't attempt to fill the silence that followed.", "He allowed her the space to reflect.", "And he allowed himself the possibility of hearing something different from what he hoped to hear.", "He understood that genuine curiosity required a willingness to receive an answer that might challenge his own understanding."]}, {"t": "The fullness of connection", "p": ["Naomi's answer would not resolve everything in a single evening.", "Years of established patterns could not necessarily be transformed through one conversation.", "She might need time to understand Daniel's experience. Daniel might need to understand aspects of hers that he had overlooked.", "Both would have opportunities to examine the ways they had contributed to the distance between them.", "But Daniel had finally recognized something essential.", "He could invite Naomi into a deeper connection, but he could not create her desire for it.", "He could express his heart, but he could not determine how she would receive it.", "He could remain loving, generous, and compassionate without assuming sole responsibility for the emotional health of their relationship.", "And Naomi, if she desired that deeper connection, would have the opportunity to express it through her own unique actions.", "Not through obligation.", "Not through repayment.", "Not through fear of losing what Daniel provided.", "But because something within her heart genuinely desired to know him, care for him, and nurture what existed between them.", "That was what Daniel had been searching for all along.", "He wasn't asking for someone to return everything he had given.", "He was asking for someone to build something with him.", "He didn't want to be loved only for the garden he had cultivated.", "He wanted to experience the joy of being beside someone who also desired to plant, water, and grow it.", "Because the greatest beauty of love is not found in two people becoming identical. It is found in two different people freely choosing to pour into one another, allowing something to emerge that neither could have created alone.", "Daniel believed that the love he received through Jesus would always remain the foundation of his ability to love others.", "He didn't need Naomi to become the source of his spiritual fulfillment.", "But he desired to experience what could happen when two people brought their individual capacity to love into a shared connection.", "When both were curious.", "When both were considerate.", "When both were willing to look inward.", "When both desired to understand rather than defend.", "When both intentionally sought to bring happiness, peace, and comfort into the life of the other.", "Perhaps that was the fullness of connection he had been searching for.", "Not dependence.", "Not possession.", "Not obligation.", "But two hearts freely and intentionally choosing to nurture what existed between them.", "One heart can give love freely, but the fullness of a connection between two hearts requires the participation of both."]}, {"t": "The morning after", "p": ["The following morning, Daniel awoke as he always did.", "He thanked Jesus for another day.", "He listened to the familiar sounds of his home coming to life. He smiled at the small things that made his children who they were, and he appreciated the opportunity to experience another day alongside Naomi.", "His questions had not disappeared.", "His desire for a deeper connection remained.", "But so did his joy.", "He understood that life was not waiting for everything to become perfect before it could be appreciated.", "There was beauty in the present, even while he remained curious about what the future could become.", "Later that morning, one of the children said something that made Daniel and Naomi burst into laughter.", "For a moment, there were no questions about emotional reciprocity, no reflections on the past, and no concerns about what the future might hold.", "There were simply two people sharing a beautiful moment.", "Daniel appreciated it for exactly what it was.", "He didn't allow what was missing from their relationship to diminish the value of what was present.", "He could laugh with Naomi while still longing to understand her more deeply.", "He could embrace her while acknowledging the emotional distance he sometimes felt.", "He could appreciate the person she was without demanding that she become the person he imagined she could be.", "And he could express his own needs without abandoning the love that had always moved him to give.", "Daniel understood that every person connected to him was walking through a life filled with lessons of their own.", "He could not determine when those lessons would become clear to them, just as others could not have determined when certain lessons would become clear to him.", "He could only remain open to what life was teaching him, allow Jesus to continue transforming his heart, and hope that the fruits of that transformation would extend into the lives of those around him.", "He wanted Naomi to experience joy, whether that joy originated from something he had done or something she had discovered independently.", "He wanted her to grow, not for his benefit alone, but for the beauty of what growth could reveal within her own life.", "He wanted their children to experience the love that flowed from both of them and carry that love into the lives of everyone they would eventually encounter.", "He understood that what he learned today might influence a conversation with his children years from now.", "That the patience he developed through one relationship might become the patience he extended to a stranger.", "That the compassion he discovered through his own pain might allow him to recognize the pain of someone else.", "In this way, the experiences of one individual could extend far beyond the circumstances in which they originated.", "And perhaps that was part of the extraordinary beauty of human connection.", "We enter one another's lives without fully understanding how far the influence of those connections may eventually reach.", "A moment of kindness.", "A season of difficulty.", "A lifetime of companionship.", "Each carries the potential to transform something within us that will later permeate the lives of others.", "Daniel didn't know what the next chapter of his relationship with Naomi would reveal.", "But he knew that whatever it revealed, there would be opportunities to learn, to understand, to forgive, and to grow.", "And through it all, he would remain grateful for the love that Jesus continued to cultivate within his heart.", "He would not allow the absence of something he desired to make him overlook the abundance of what he had already received.", "He would continue to live.", "Continue to laugh.", "Continue to love.", "Continue to forgive.", "Continue to grow.", "Not because life was without pain, but because pain was only one part of the extraordinary experience of being human.", "Daniel was not a man searching for someone to bring light into his darkness.", "He was a man who had found his light through Jesus and desired to experience the beauty of two people sharing their light with one another."]}, {"t": "A reflection for the reader", "p": ["When was the last time you intentionally did something for the person you love, not because they asked, not because an occasion required it, and not because they had done something for you?", "Simply because they existed in your thoughts, and something within your heart moved you to make them feel loved.", "When was the last time you were curious about what was happening within their heart, beyond what was happening within their day?", "When they expressed that something hurt them, did your first desire become explaining yourself, or understanding their experience?", "When you invest energy into being noticed, admired, and appreciated by the world, do you also intentionally invest energy into nurturing the admiration and attraction within your relationship?", "Have you become so accustomed to receiving someone's love that you no longer recognize the thought, effort, and energy behind it?", "Are there ways in which someone has been expressing love toward you that you have not fully recognized?", "Are there dimensions of their heart that remain unexplored simply because you have never thought to become curious about them?", "And when was the last time you felt that same intentionality directed toward you?", "Perhaps the answers to these questions can reveal something about the connection you are experiencing, the connection you are cultivating, and the connection you both have the opportunity to create.", "Because sometimes, the person who appears to need the least is quietly carrying the most.", "The person who continually creates happiness for others may also be longing for someone to intentionally create a moment of happiness for them.", "The person who consistently notices the needs of others may simply want to experience what it feels like to be noticed.", "The person who forgives freely may still appreciate an apology.", "The person who possesses peace may still desire understanding.", "The person who laughs wholeheartedly may still experience moments of loneliness.", "And the person who continues to pour love into a relationship may not be asking for anything extraordinary in return.", "They may simply want to feel that they are not alone in their desire to see it grow.", "None of us has experienced life from every perspective.", "We have all, at different moments, been the person who gave and the person who received.", "The person who understood and the person who misunderstood.", "The person who caused pain and the person who experienced it.", "There is no need to compete over who has grown the most, who loves the best, or who understands life more deeply.", "There is simply an opportunity to continue growing.", "To allow our experiences to make us more compassionate rather than more resentful.", "To become more curious about the hearts of those connected to us.", "To recognize that differences are not necessarily obstacles to connection, but opportunities to discover something beyond our own understanding.", "And to appreciate the extraordinary possibilities that exist when two people freely choose to pour into one another.", "Love is not a transaction. But a relationship is a shared creation.", "Its greatest potential is realized when both hearts desire to contribute to its growth.", "And when our love originates from a source greater than our circumstances, we can continue to experience joy throughout the process of discovering what that connection may become.", "We can love without possessing.", "Give without keeping score.", "Forgive without becoming bitter.", "Accept without abandoning our own humanity.", "And grow without demanding that everyone around us grow at the same pace.", "Because life is not merely about arriving at a destination where everything finally aligns with our desires.", "It is also about what becomes of our hearts throughout the journey, and how the love that grows within us permeates the lives of everyone connected to us, whether for a moment, a season, or a lifetime.", "And through Jesus, even in the midst of uncertainty, there remains an abundance of love, peace, and joy to be experienced and shared.", "The End."]}];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- chapter metadata ---------- */
+const META = [
+ ['amber','He often wondered how two people could share so much of their lives and still have so much unexplored space between their hearts.'],
+ ['gold','His joy was not a performance designed to conceal his pain. It originated from something deeper.'],
+ ['amber','To him, love was more than a feeling. It was an awareness of another person’s existence.'],
+ ['blue','It was that he couldn’t remember the feeling.'],
+ ['blue','What felt normal to Naomi had slowly become painful to Daniel.'],
+ ['blue','He wasn’t necessarily questioning her intentions. He was trying to share the impact.'],
+ ['blue','He didn’t want her world to become smaller. He wanted their connection to become deeper.'],
+ ['blue','Perhaps he was now standing on the other side of an experience he had once unknowingly created for someone else.'],
+ ['gold','Pain did not have the final authority over what he became.'],
+ ['blue','A place where protecting his heart did not require hardening it.'],
+ ['gold','He wasn’t asking her to become the source of the love that flowed through him. His source was Jesus.'],
+ ['green','Certain things could only emerge through the participation of both gardeners.'],
+ ['amber','“I’m not sitting here because I’ve lost my joy.”'],
+ ['green','One heart can give love freely, but the fullness of a connection between two hearts requires the participation of both.'],
+ ['amber','His questions had not disappeared. His desire for a deeper connection remained. But so did his joy.'],
+ ['gold','Love is not a transaction. But a relationship is a shared creation.']
+];
+const COVER_CAP = 'A story about love, intentionality, spiritual growth, and the extraordinary possibilities of human connection.';
+const Q_START = ['When was the last time Naomi did','You exist in my thoughts','“I didn\'t realize','Regardless of the circumstances surrounding my actions','What is this experience revealing','What am I learning about','How can what I learn here','Love is not a transaction.'];
+const LT_START = ['One heart can give love freely','Daniel was not a man searching','He was a man who had found his light'];
+function pcls(ci,i,t){
+  if(t==='The End.')return 'fin';
+  if(t.startsWith('— Romans'))return 'cite';
+  if(t.startsWith('And we know that all things'))return 'v';
+  if(LT_START.some(s=>t.startsWith(s)))return 'lt';
+  if(Q_START.some(s=>t.startsWith(s)))return 'q';
+  return i===0?'first':'';
+}
+
+/* ---------- illustrations: shared art engine (art.js) used by the animated short and carousel ---------- */
+const ART=[[sceneTogether,1.6,{}],[sceneFamily,2.2,{static:true}],[sceneDawn,6,{static:true}],[sceneCare,1,{static:true}],[sceneRain,3,{static:true}],[sceneSplit,2,{}],[sceneTalk,2,{gap:2,static:true}],[sceneDoor,2,{}],[sceneStars,2,{}],[sceneBreak,2,{}],[sceneDusk,4,{static:true}],[sceneSunrise,2,{}],[sceneWater,6,{static:true}],[sceneTalk,2,{gap:.35,static:true,dExpr:'grin',nExpr:'smile'}],[sceneTogether,6,{static:true}],[sceneFamily,4.6,{static:true}],[sceneFlower,3,{}]];
+const NSC=ART.length;
+function drawArt(ctx,i,W,H,t,live){const [fn,t0,o]=ART[i];ctx.save();ctx.setTransform(1,0,0,1,0,0);fn(ctx,W,H,t??t0,live?Object.assign({},o,{static:false}):o);ctx.restore();try{vignette(ctx,W,H,.35)}catch(e){}}
+const artCache=new Map();
+function artImg(i,w,h){const k=i+':'+w+'x'+h;let c=artCache.get(k);if(c){artCache.delete(k);artCache.set(k,c);return c}
+  c=document.createElement('canvas');c.width=w;c.height=h;try{drawArt(c.getContext('2d'),i,w,h)}catch(e){console.error(e)}
+  artCache.set(k,c);if(artCache.size>10)artCache.delete(artCache.keys().next().value);return c}
+const DPR=()=>Math.min(2,window.devicePixelRatio||1);
+function paint(root){root.querySelectorAll('canvas[data-sc]').forEach(c=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const W=Math.round(w*DPR()),H=Math.round(h*DPR());c.width=W;c.height=H;c.getContext('2d').drawImage(artImg(+c.dataset.sc,W,H),0,0)})}
+const cv=i=>`<canvas data-sc="${i}" aria-hidden="true"></canvas>`;
+function setHTML(el,html){el.innerHTML=html;paint(el)}
+const palOf=ci=>ci<0?'green':META[ci][0];
+
+/* ---------- storage ---------- */
+const KEY='tsbu-booklet-v1';
+let S={pos:null,bm:[],mo:[],rf:{},fs:16.5,ed:'ill',snd:1};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1900)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy is not available here')}ta.remove()}}
+
+/* ---------- pagination ---------- */
+let pages=[],idx=0,PW=0,PH=0;
+const book=$('#book'),under=$('#under'),leaf=$('#leaf'),front=leaf.querySelector('.fr');
+const chHead=ci=>`<header class="ch-h"><span>Chapter ${ci+1}</span><h2>${esc(STORY[ci].t)}</h2></header>`;
+function paginate(){
+  const m=$('#measure');m.style.width=PW+'px';m.style.height=PH+'px';
+  document.documentElement.style.setProperty('--fs',S.fs+'px');
+  m.innerHTML='<div class="pg txt"><div class="flow"></div><div class="foot"><span>Chapter</span><span>1</span></div></div>';
+  const flow=m.querySelector('.flow'),fits=()=>flow.scrollHeight<=flow.clientHeight+1;
+  const out=[{k:'cover',ch:-1}];
+  STORY.forEach((c,ci)=>{
+    if(S.ed==='ill')out.push({k:'art',ch:ci});
+    let parts=[],sp=0;flow.innerHTML=chHead(ci);parts.push(chHead(ci));
+    const close=(ep)=>{out.push({k:'txt',ch:ci,html:parts.join(''),sp,ep});parts=[];flow.innerHTML=''};
+    c.p.forEach((t,i)=>{
+      let cls=pcls(ci,i,t),words=t.split(' '),cont=false;
+      while(words.length){
+        const el=document.createElement('p');el.className=(cont?'cont ':'')+cls;el.dataset.i=i;el.textContent=words.join(' ');flow.append(el);
+        if(fits()){parts.push(el.outerHTML);words=[];break}
+        let lo=0,hi=words.length-1;
+        while(lo<hi){const mid=(lo+hi+1)>>1;el.textContent=words.slice(0,mid).join(' ');if(fits())lo=mid;else hi=mid-1}
+        const empty=parts.length===0||(parts.length===1&&flow.children.length===2&&flow.firstElementChild.tagName==='HEADER');
+        if(lo<3||cls==='q'||cls==='lt'||cls==='v'){ if(!empty||lo<1){el.remove();close(i);sp=i;cont=cont;continue} }
+        el.textContent=words.slice(0,lo).join(' ');el.classList.add('brk');parts.push(el.outerHTML);
+        words=words.slice(lo);close(i);sp=i;cont=true;cls=cls==='first'?'':cls;
+      }
+    });
+    if(parts.length)close(c.p.length-1);
+  });
+  out.push({k:'end',ch:15});
+  pages=out;
+}
+function keyOf(i){const p=pages[i];return p?{ch:p.ch,p:p.k==='txt'?p.sp:-1,k:p.k}:null}
+function findPage(key){if(!key)return 0;if(key.k==='cover')return 0;if(key.k==='end')return pages.length-1;
+  let i=pages.findIndex(p=>p.ch===key.ch&&(p.k==='txt'?(key.p>=p.sp&&key.p<=p.ep):key.p<0));
+  if(i<0)i=pages.findIndex(p=>p.ch===key.ch);return Math.max(0,i)}
+function chapterNo(i){return pages.slice(0,i+1).filter(p=>p.k!=='cover').length}
+
+/* ---------- page rendering ---------- */
+function render(i){
+  const p=pages[i];if(!p)return '';
+  const pal=palOf(p.ch),folio=`<span>${i+1}</span>`;
+  if(p.k==='cover')return `<div class="pg art cover" data-pa="green"><div class="artbox">${cv(0)}</div><div class="cap"><h2>The Space Between Us</h2><p>${esc(COVER_CAP)}</p><span class="hint">Swipe the page to begin <svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>`;
+  if(p.k==='art')return `<div class="pg art" data-pa="${pal}"><div class="artbox">${cv(p.ch+1)}</div><div class="cap"><span>Chapter ${p.ch+1}</span><h2>${esc(STORY[p.ch].t)}</h2><p>${esc(META[p.ch][1])}</p></div></div>`;
+  if(p.k==='end')return `<div class="pg art" data-pa="gold"><div class="artbox">${cv(16)}</div><div class="cap"><span>The end</span><h2>Two hearts, freely choosing</h2><p>Continue to live. Continue to laugh. Continue to love. Continue to forgive. Continue to grow.</p><div class="endbtns"><button class="btn" data-act="reflect">Reflect on the story</button><button class="btn ghost" data-act="restart">Read again</button></div></div></div>`;
+  return `<div class="pg txt" data-pa="${pal}"><div class="flow">${p.html}</div><div class="foot"><span>${esc(STORY[p.ch].t)}</span>${folio}</div></div>`;
+}
+function show(i){idx=Math.max(0,Math.min(pages.length-1,i));setHTML(under,render(idx));leaf.style.visibility='hidden';after();prefetch()}
+function prefetch(){clearTimeout(prefetch.t);prefetch.t=setTimeout(()=>{const m=$('#measure');[idx+1,idx-1,idx+2].forEach(j=>{const p=pages[j];if(p&&p.k!=='txt'){setHTML(m,render(j))}})},250)}
+function after(){
+  const p=pages[idx];document.documentElement.dataset.pal=palOf(p.ch);
+  $('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor;
+  $('#tTitle').textContent=p.ch<0?'The Space Between Us':STORY[p.ch].t;
+  $('#tProg').style.width=(idx/(pages.length-1)*100)+'%';
+  S.pos=keyOf(idx);save();
+  $('#bMark').setAttribute('aria-pressed',String(S.bm.some(b=>sameKey(b,S.pos))));
+  if(L.on)speakPage();
+}
+const sameKey=(a,b)=>a&&b&&a.ch===b.ch&&a.p===b.p&&a.k===b.k;
+
+/* ---------- page turning with a finger ---------- */
+let busy=false,dir=0,angle=0,raf=0;
+function setA(a){angle=a;leaf.style.transform=`rotateY(${a}deg)`;const r=Math.PI/180;book.style.setProperty('--p',(-a/180).toFixed(3));book.style.setProperty('--s',Math.abs(Math.sin(a*r)).toFixed(3));book.style.setProperty('--x',Math.max(0,PW*Math.cos(a*r))+'px')}
+function begin(d){
+  if(busy)return false;if(d>0&&idx>=pages.length-1)return false;if(d<0&&idx<=0)return false;
+  busy=true;dir=d;cancelAnimationFrame(raf);
+  if(d>0){setHTML(front,render(idx));setHTML(under,render(idx+1));setA(0)}else{setHTML(front,render(idx-1));setA(-180)}
+  leaf.style.visibility='visible';return true;
+}
+function finish(commit,cb){
+  const to=commit?(dir>0?-180:0):(dir>0?0:-180),from=angle,dur=RM?90:Math.max(160,Math.abs(to-from)/180*620),t0=performance.now();
+  if(commit)flipSound();
+  const step=t=>{let k=Math.min(1,(t-t0)/dur);k=1-Math.pow(1-k,3);setA(from+(to-from)*k);if(k<1)raf=requestAnimationFrame(step);else done()};
+  const done=()=>{leaf.style.visibility='hidden';
+    if(commit){idx+=dir;if(dir<0)setHTML(under,render(idx))}else if(dir>0)setHTML(under,render(idx));if(commit)prefetch();
+    front.innerHTML='';busy=false;dir=0;book.style.setProperty('--s',0);if(commit)after();cb&&cb(commit)};
+  raf=requestAnimationFrame(step);
+}
+function turn(d,cb){if(begin(d))finish(true,cb);else cb&&cb(false)}
+let pt=null;
+const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,a,select'))return;pt={x:e.clientX,y:e.clientY,t:e.timeStamp,drag:false,vx:0,lx:e.clientX,lt:e.timeStamp};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{
+  if(!pt)return;const dx=e.clientX-pt.x,dy=e.clientY-pt.y;
+  if(!pt.drag){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){if(!begin(dx<0?1:-1)){pt=null;return}pt.drag=true;unlockAudio()}else return}
+  const dt=e.timeStamp-pt.lt;if(dt>0){pt.vx=.7*pt.vx+.3*((e.clientX-pt.lx)/dt);pt.lx=e.clientX;pt.lt=e.timeStamp}
+  const w=PW*.92;let pr=dir>0?(-dx)/w:dx/w;pr=Math.max(0,Math.min(1,pr));
+  setA(dir>0?-180*pr:-180*(1-pr));
+});
+const up=e=>{
+  if(!pt)return;const was=pt;pt=null;
+  if(was.drag){const pr=dir>0?-angle/180:1+angle/180,v=was.vx*dir*-1;finish(pr>.32&&v>-.3||v>.35);return}
+  if(e.type==='pointercancel')return;
+  const r=book.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;
+  if(Math.abs(e.clientX-was.x)<10&&Math.abs(e.clientY-was.y)<10){unlockAudio();if(fx>.68)turn(1);else if(fx<.32)turn(-1);else document.body.classList.toggle('immerse')}
+};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(view!=='read'||e.target.closest('textarea,input,select')||!$('#oToc').hidden||!$('#oSet').hidden||!$('#oShare').hidden)return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();turn(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();turn(-1)}});
+book.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='restart')show(0);else go('reflect')});
+
+/* soft paper sound */
+let AC=null;
+function unlockAudio(){if(AC||!S.snd)return;try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function flipSound(){if(!S.snd||!AC)return;try{const n=AC.sampleRate*.28,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-t,2)*Math.min(1,t*12)}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;g.gain.value=.16;s.connect(f).connect(g).connect(AC.destination);s.start()}catch(e){}}
+
+/* ---------- sizing ---------- */
+let lastSize='';
+function layout(force){
+  const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
+  const pad=r.width<560?10:28;let h=Math.min(r.height-pad*2,900),w=Math.min(r.width-pad*2-6,h*.72,620);
+  if(r.width<560){w=r.width-pad*2-6;h=Math.min(r.height-pad*2,w*1.9)}
+  w=Math.floor(w);h=Math.floor(h);const sz=w+'x'+h+':'+S.fs+':'+S.ed;if(sz===lastSize&&!force)return;lastSize=sz;
+  PW=w;PH=h;book.classList.toggle('narrow',w<440);book.style.width=w+'px';book.style.height=h+'px';
+  const key=S.pos;paginate();show(findPage(key));
+}
+new ResizeObserver(()=>{clearTimeout(layout.t);layout.t=setTimeout(()=>{if(view==='read'&&!busy)layout()},120)}).observe(stage);
+
+/* ---------- narration (Listen) ---------- */
+const L={on:false,paused:false,tok:0,voices:[]},SY=window.speechSynthesis;
+const ICON_PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',ICON_PAUSE='<svg class="i" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+function loadVoices(){if(!SY)return;const v=SY.getVoices().filter(v=>/^en/i.test(v.lang));if(!v.length)return;
+  const score=x=>(/natural|premium|enhanced|neural/i.test(x.name)?3:0)+(/google|samantha|aaron|ava|daniel|serena/i.test(x.name)?1:0)+(x.localService?0:.5);
+  L.voices=v.sort((a,b)=>score(b)-score(a));$('#lVoice').innerHTML=L.voices.map((x,i)=>`<option value="${i}">${esc(x.name.replace(/\s*\(.*\)/,'').slice(0,22))}</option>`).join('')}
+if(SY){loadVoices();SY.addEventListener?.('voiceschanged',loadVoices)}
+function say(text,onend){if(!SY){onend&&onend();return}const u=new SpeechSynthesisUtterance(text);const v=L.voices[+$('#lVoice').value||0];if(v)u.voice=v;u.rate=+$('#lRate').value;u.pitch=1;const t=L.tok;u.onend=u.onerror=()=>{if(t===L.tok)onend&&onend()};SY.speak(u)}
+function stopSpeech(){L.tok++;if(SY)SY.cancel();$$('.s.on').forEach(s=>s.classList.remove('on'))}
+function speakPage(){
+  stopSpeech();if(!L.on||L.paused)return;const p=pages[idx];$('#lNow').textContent=p.ch<0?'The Space Between Us':STORY[p.ch].t;
+  let parts=[];
+  if(p.k==='cover')parts=[{t:'The Space Between Us. '+COVER_CAP}];
+  else if(p.k==='art')parts=[{t:`Chapter ${p.ch+1}. ${STORY[p.ch].t}.`}];
+  else if(p.k==='end')parts=[{t:'The end. Continue to live. Continue to laugh. Continue to love. Continue to forgive. Continue to grow.'}];
+  else{const h=under.querySelector('.ch-h h2');if(h)parts.push({t:`Chapter ${p.ch+1}. ${h.textContent}.`});
+    under.querySelectorAll('.flow p').forEach(el=>{const ss=el.textContent.match(/[^.!?]+[.!?]+[”"’)]*\s*|[^.!?]+$/g)||[el.textContent];el.innerHTML=ss.map(s=>`<span class="s">${esc(s)}</span>`).join('');el.querySelectorAll('.s').forEach(s=>parts.push({t:s.textContent,el:s}))})}
+  let k=0;const next=()=>{$$('.s.on').forEach(s=>s.classList.remove('on'));if(!L.on||L.paused)return;
+    if(k>=parts.length){if(idx<pages.length-1)setTimeout(()=>{if(L.on&&!L.paused&&!busy)turn(1)},350);else setListen(false);return}
+    const it=parts[k++];if(it.el)it.el.classList.add('on');say(it.t,next)};
+  next();
+}
+function setListen(on){L.on=on;L.paused=false;$('#lbar').hidden=!on;$('#lPlay').innerHTML=ICON_PAUSE;$('#lPlay').setAttribute('aria-label','Pause narration');if(on){if(!SY){toast('Narration is not supported in this browser');L.on=false;$('#lbar').hidden=true;return}speakPage()}else stopSpeech()}
+$('#lPlay').onclick=()=>{L.paused=!L.paused;$('#lPlay').innerHTML=L.paused?ICON_PLAY:ICON_PAUSE;$('#lPlay').setAttribute('aria-label',L.paused?'Resume narration':'Pause narration');if(L.paused)stopSpeech();else speakPage()};
+$('#lClose').onclick=()=>setListen(false);
+$('#lRate').onchange=$('#lVoice').onchange=()=>{if(L.on&&!L.paused)speakPage()};
+
+/* ---------- Watch: animated chapters ---------- */
+const W={i:0,play:true,narr:false,t:0,flip:0};
+$('#wDots').innerHTML=ART.map((_,i)=>`<button data-i="${i}" aria-label="${i?'Chapter '+i:'Opening'}"><i></i></button>`).join('');
+function wShow(i){
+  W.i=(i+NSC)%NSC;clearTimeout(W.t);stopSpeech();
+  const ls=$$('#screen .layer'),nx=ls[W.flip^=1],old=ls[W.flip^1];
+  const t=W.i?STORY[W.i-1].t:'The Space Between Us',c=W.i?META[W.i-1][1]:COVER_CAP;
+  nx.innerHTML=`<div class="cam k${W.i%3}"><canvas></canvas></div><div class="wcap"><span>${W.i?'Chapter '+W.i:'An illustrated story'}</span><h3>${esc(t)}</h3><p>${esc(c)}</p></div>`;
+  wLive(nx.querySelector('canvas'),W.i);requestAnimationFrame(()=>{nx.classList.add('on');old.classList.remove('on')});
+  $$('#wDots button').forEach((b,k)=>b.setAttribute('aria-current',String(k===W.i)));
+  if(!W.play)return;
+  const adv=()=>{if(W.play&&view==='watch')W.t=setTimeout(()=>wShow(W.i+1),W.narr?1600:0)};
+  if(W.narr)setTimeout(()=>{if(W.play&&view==='watch')say((W.i?`Chapter ${W.i}. ${t}. `:'')+c,adv)},1500);else W.t=setTimeout(()=>wShow(W.i+1),9500);
+}
+let wRaf=0;
+function wLive(c,i){cancelAnimationFrame(wRaf);const sz=()=>{const r=c.parentElement.getBoundingClientRect(),k=Math.min(1.5,window.devicePixelRatio||1);c.width=Math.round(r.width*k);c.height=Math.round(r.height*k)};sz();
+  const ctx=c.getContext('2d'),t0=performance.now();let last=0;
+  const frame=now=>{if(view!=='watch'||!c.isConnected)return;if(now-last>=33){last=now;try{drawArt(ctx,i,c.width,c.height,RM?ART[i][1]:(now-t0)/1000,!RM)}catch(e){console.error(e);return}}if(!RM&&W.play)wRaf=requestAnimationFrame(frame)};
+  wRaf=requestAnimationFrame(frame)}
+function wSetPlay(p){W.play=p;$('#wPlay').innerHTML=p?ICON_PAUSE:ICON_PLAY;$('#wPlay').setAttribute('aria-label',p?'Pause':'Play');if(!p){clearTimeout(W.t);stopSpeech()}else wShow(W.i)}
+$('#wPlay').onclick=()=>wSetPlay(!W.play);$('#wPrev').onclick=()=>wShow(W.i-1);$('#wNext').onclick=()=>wShow(W.i+1);
+$('#wDots').onclick=e=>{const b=e.target.closest('button');if(b)wShow(+b.dataset.i)};
+$('#wNarr').onclick=()=>{W.narr=!W.narr;$('#wNarr').setAttribute('aria-pressed',String(W.narr));if(W.narr&&!SY){toast('Narration is not supported in this browser');W.narr=false;$('#wNarr').setAttribute('aria-pressed','false')}wShow(W.i)};
+
+/* ---------- Reflect ---------- */
+const RQ1=['When was the last time you intentionally did something for the person you love, not because they asked, not because an occasion required it, and not because they had done something for you?','When was the last time you were curious about what was happening within their heart, beyond what was happening within their day?','When they expressed that something hurt them, did your first desire become explaining yourself, or understanding their experience?','When you invest energy into being noticed, admired, and appreciated by the world, do you also intentionally invest energy into nurturing the admiration and attraction within your relationship?','Have you become so accustomed to receiving someone’s love that you no longer recognize the thought, effort, and energy behind it?','Are there ways in which someone has been expressing love toward you that you have not fully recognized?','Are there dimensions of their heart that remain unexplored simply because you have never thought to become curious about them?','And when was the last time you felt that same intentionality directed toward you?'];
+const RQ2=['What is this experience revealing to me?','What am I learning about myself?','What am I learning about the hearts of others?','How can what I learn here allow me to love more deeply, understand more clearly, and become more compassionate?','Regardless of the circumstances surrounding my actions, was there something I could have done differently to create a better outcome?'];
+const qHTML=(list,pre)=>list.map((q,i)=>{const id=pre+i,v=S.rf[id]||'';return `<div class="qc"><label for="q-${id}">${esc(q)}</label><textarea id="q-${id}" data-id="${id}" placeholder="Write freely. Only you will see this.">${esc(v)}</textarea><div class="meta"><span data-m="${id}">${v?wc(v):'Not started'}</span><span>Saved on this device</span></div></div>`}).join('');
+const wc=v=>{const n=v.trim().split(/\s+/).filter(Boolean).length;return n+(n===1?' word':' words')};
+function renderReflect(){$('#rq1').innerHTML=qHTML(RQ1,'r');$('#rq2').innerHTML=qHTML(RQ2,'d');setHTML($('#rThumb'),cv(16))}
+$('#v-reflect').addEventListener('input',e=>{const ta=e.target.closest('textarea');if(!ta)return;S.rf[ta.dataset.id]=ta.value;save();$(`[data-m="${ta.dataset.id}"]`).textContent=ta.value?wc(ta.value):'Not started'});
+$('#rCopy').onclick=()=>{const all=[...RQ1.map((q,i)=>[q,S.rf['r'+i]]),...RQ2.map((q,i)=>[q,S.rf['d'+i]])].filter(x=>x[1]&&x[1].trim());if(!all.length){toast('Nothing written yet');return}copy('My reflections on The Space Between Us\n\n'+all.map(([q,a])=>q+'\n'+a.trim()).join('\n\n'))};
+$('#rClear').onclick=()=>ask('Clear all reflections?','This erases everything you have written here on this device.',()=>{S.rf={};save();renderReflect();toast('Reflections cleared')});
+function ask(t,p,fn){$('#askT').textContent=t;$('#askP').textContent=p;$('#askY').onclick=()=>{closeOv();fn()};openOv('#oAsk')}
+
+/* ---------- Saved ---------- */
+function snippet(key){const i=findPage(key),p=pages[i];if(!p||p.k!=='txt')return p&&p.ch>=0?META[p.ch][1]:COVER_CAP;const d=document.createElement('div');d.innerHTML=p.html;d.querySelector('header')?.remove();return d.textContent.trim().slice(0,140)+'…'}
+function renderSaved(){
+  const i=findPage(S.pos),p=pages[i]||pages[0];
+  $('#sCont').innerHTML=`<div class="cont" data-pa="${palOf(p.ch)}"><div class="thumb">${cv(p.ch+1)}</div><div><b>${esc(p.ch<0?'The Space Between Us':STORY[p.ch].t)}</b><small>Page ${i+1} of ${pages.length} · ${Math.round(i/(pages.length-1)*100)}% read</small></div><button class="btn" data-goto="${i}">Continue</button></div>`;paint($('#sCont'));
+  $('#sMarks').innerHTML=S.bm.length?S.bm.map((b,k)=>`<li><a class="go" href="#read" data-key="${k}"><span class="sub">${esc(b.ch<0?'Cover':STORY[b.ch].t)}</span>${esc(snippet(b))}</a><div class="acts"><button data-delbm="${k}" aria-label="Remove bookmark"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`).join(''):'<li class="empty" style="display:block">No bookmarks yet. Tap the ribbon at the top while reading to mark a page.</li>';
+  $('#sMoments').innerHTML=S.mo.length?S.mo.map((m,k)=>`<li><div><blockquote>“${esc(m.t)}”</blockquote><span class="sub">${esc(STORY[m.ch].t)}</span></div><div class="acts"><button data-copym="${k}" aria-label="Copy passage"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/></svg></button><button data-delm="${k}" aria-label="Remove moment"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></li>`).join(''):'<li class="empty" style="display:block">No moments saved yet. Use Share at the top of any page to keep a passage here.</li>';
+}
+$('#v-saved').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.goto){go('read');show(+t.dataset.goto)}
+  else if(t.dataset.key){e.preventDefault();go('read');show(findPage(S.bm[+t.dataset.key]))}
+  else if(t.dataset.delbm){S.bm.splice(+t.dataset.delbm,1);save();renderSaved()}
+  else if(t.dataset.delm){S.mo.splice(+t.dataset.delm,1);save();renderSaved()}
+  else if(t.dataset.copym){const m=S.mo[+t.dataset.copym];copy(`“${m.t}”\n— The Space Between Us, “${STORY[m.ch].t}”`)}});
+$('#bMark').onclick=()=>{const k=keyOf(idx),j=S.bm.findIndex(b=>sameKey(b,k));if(j>=0){S.bm.splice(j,1);toast('Bookmark removed')}else{S.bm.unshift(k);toast('Page bookmarked')}save();$('#bMark').setAttribute('aria-pressed',String(j<0))};
+
+/* ---------- Share ---------- */
+let shSel=null;
+function openShare(){
+  const p=pages[idx];let opts=[];
+  if(p.k==='txt'){const d=document.createElement('div');d.innerHTML=p.html;opts=[...new Set([...d.querySelectorAll('p')].map(x=>+x.dataset.i))].map(i=>STORY[p.ch].p[i]).filter(t=>t.split(' ').length>4)}
+  const ci=p.ch<0?13:p.ch;if(!opts.length)opts=[META[ci][1]];
+  shSel={ch:ci,t:opts[0]};
+  $('#shPick').innerHTML=opts.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(t.length>220?t.slice(0,217)+'…':t)}</button>`).join('');
+  $('#shPick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#shPick button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));shSel.t=opts[+b.dataset.i];drawCard()};
+  openOv('#oShare');drawCard();
+}
+async function drawCard(){
+  const {ch,t}=shSel,pal=META[ch][0],cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+  const deep={gold:'#2b1c08',blue:'#0b1522',green:'#16251a',amber:'#2a140b'}[pal];
+  x.fillStyle=deep;x.fillRect(0,0,1080,1350);
+  try{drawArt(x,ch+1,1080,1350)}catch(e){}
+  const g=x.createLinearGradient(0,380,0,1350);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.42,deep+'e6');g.addColorStop(1,deep);x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  try{await document.fonts.load('italic 600 60px "Cormorant Garamond"');await document.fonts.load('700 30px Lato')}catch(e){}
+  const txt=t.length>320?t.slice(0,317)+'…':t;let fs=70,lines;
+  const wrap=s=>{x.font=`italic 600 ${s}px "Cormorant Garamond", Georgia, serif`;const out=[];let ln='';for(const w of ('“'+txt+'”').split(' ')){const tt=ln?ln+' '+w:w;if(x.measureText(tt).width>900&&ln){out.push(ln);ln=w}else ln=tt}out.push(ln);return out};
+  do{lines=wrap(fs);fs-=4}while(lines.length*fs*1.22>600&&fs>34);fs+=4;
+  x.fillStyle='#fbf6ec';x.textBaseline='alphabetic';const lh=fs*1.2,y0=1180-lines.length*lh;
+  lines.forEach((l,i)=>x.fillText(l,90,y0+i*lh));
+  x.font='600 30px Lato, system-ui, sans-serif';x.fillStyle={gold:'#f2c35e',blue:'#a6c9ee',green:'#b8dc9c',amber:'#f7b282'}[pal];x.fillText(STORY[ch].t,90,y0-lh-6);
+  x.fillStyle='rgba(251,246,236,.75)';x.font='500 28px Lato, system-ui, sans-serif';x.fillText('The Space Between Us',90,1268);
+  try{$('#card').src=cv.toDataURL('image/png')}catch(e){$('#card').removeAttribute('src')}
+}
+$('#shCopy').onclick=()=>copy(`“${shSel.t}”\n— The Space Between Us, “${STORY[shSel.ch].t}”`);
+$('#shSave').onclick=()=>{if(!S.mo.some(m=>m.t===shSel.t))S.mo.unshift({ch:shSel.ch,t:shSel.t,ts:Date.now()});save();toast('Saved to your moments')};
+$('#bShare').onclick=openShare;
+
+/* ---------- sheets, contents, settings ---------- */
+function openOv(s){$(s).hidden=false;$(s).querySelector('button')?.focus()}
+function closeOv(){$$('.ov').forEach(o=>o.hidden=true)}
+$$('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))closeOv()}));
+addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+$('#bToc').onclick=()=>{
+  const cur=pages[idx].ch;
+  $('#tocList').innerHTML=`<button data-p="0" data-pa="green" aria-current="${cur<0}"><i></i><b>Cover</b><small>1</small></button>`+STORY.map((c,ci)=>{const i=pages.findIndex(p=>p.ch===ci&&p.k!=='cover');return `<button data-p="${i}" data-pa="${META[ci][0]}" aria-current="${cur===ci}"><i></i><b>${esc(c.t)}</b><small>${i+1}</small></button>`}).join('');
+  openOv('#oToc')};
+$('#tocList').onclick=e=>{const b=e.target.closest('button');if(!b)return;closeOv();go('read');show(+b.dataset.p)};
+function syncSeg(){[['#sEd',S.ed],['#sFs',String(S.fs)],['#sSnd',String(S.snd)]].forEach(([s,v])=>$$(s+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v))))}
+$('#bSet').onclick=()=>{syncSeg();openOv('#oSet')};
+$('#sEd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ed=b.dataset.v;save();syncSeg();layout(true)};
+$('#sFs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fs=+b.dataset.v;save();syncSeg();layout(true)};
+$('#sSnd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.snd=+b.dataset.v;save();syncSeg();if(S.snd)unlockAudio()};
+
+/* ---------- views & tabs ---------- */
+let view='read';
+const VIEWS=['read','watch','reflect','saved'];
+function go(v,fromHash){
+  if(v==='listen'){go('read');unlockAudio();setListen(true);return}
+  if(!VIEWS.includes(v))v='read';
+  if(view==='watch'&&v!=='watch'){clearTimeout(W.t);stopSpeech()}
+  if(v!=='read'&&L.on)setListen(false);
+  view=v;VIEWS.forEach(n=>$('#v-'+n).hidden=n!==v);
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'page':'false'));
+  document.body.classList.remove('immerse');
+  document.body.classList.toggle('notop',v!=='read');
+  if(v==='read'){requestAnimationFrame(()=>layout())}
+  if(v==='watch'){document.documentElement.dataset.pal='blue';wSetPlay(true)}
+  if(v==='reflect'){document.documentElement.dataset.pal='green';renderReflect()}
+  if(v==='saved'){document.documentElement.dataset.pal='gold';renderSaved()}
+  if(!fromHash&&location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){}}
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.go)};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==view)go(h,true)});
+
+/* ---------- boot ---------- */
+go(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'read',true);
+layout(true);
+document.fonts&&document.fonts.ready.then(()=>layout(true));
+if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol)&&document.querySelector('link[rel=manifest][href$=".webmanifest"]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
