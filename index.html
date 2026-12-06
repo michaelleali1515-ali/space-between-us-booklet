@@ -1064,7 +1064,12 @@ function pcls(ci,i,t){
 /* ---------- illustrations: shared art engine (art.js) used by the animated short and carousel ---------- */
 const ART=[[sceneTogether,1.6,{}],[sceneFamily,2.2,{static:true}],[sceneDawn,6,{static:true}],[sceneCare,1,{static:true}],[sceneRain,3,{static:true}],[sceneSplit,2,{}],[sceneTalk,2,{gap:2,static:true}],[sceneDoor,2,{}],[sceneStars,2,{}],[sceneBreak,2,{}],[sceneDusk,4,{static:true}],[sceneSunrise,2,{}],[sceneWater,6,{static:true}],[sceneTalk,2,{gap:.35,static:true,dExpr:'grin',nExpr:'smile'}],[sceneTogether,6,{static:true}],[sceneFamily,4.6,{static:true}],[sceneFlower,3,{}]];
 const NSC=ART.length;
-function drawArt(ctx,i,W,H,t,live){const [fn,t0,o]=ART[i];ctx.save();ctx.setTransform(1,0,0,1,0,0);fn(ctx,W,H,t??t0,live?Object.assign({},o,{static:false}):o);ctx.restore();try{vignette(ctx,W,H,.35)}catch(e){}}
+const PHOTOS={"0": "img/ranch-aerial.webp", "1": "img/family-breakfast.webp", "2": "img/garden-planting.webp", "4": "img/rain-bible.webp", "5": "img/family-visit.webp", "7": "img/worlds-attention.webp", "9": "img/ranch-pasture.webp", "11": "img/daniel-daughter.webp", "12": "img/garden-together.webp", "13": "img/conversation.webp", "15": "img/ranch-home.webp"};const PIMG={};
+Object.keys(PHOTOS).forEach(k=>{const im=new Image();im.decoding='async';im.onload=()=>{artCache.clear();try{paint(document)}catch(e){}};im.src=PHOTOS[k];PIMG[k]=im});
+function drawPhoto(ctx,im,W,H,t,live){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#2a2418';ctx.fillRect(0,0,W,H);
+  if(im.complete&&im.naturalWidth){const z=live?1.06+0.05*Math.sin((t||0)/7):1.02,s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,dw=im.naturalWidth*s,dh=im.naturalHeight*s,px=live?Math.sin((t||0)/11)*0.02*W:0;ctx.drawImage(im,(W-dw)/2+px,(H-dh)/2,dw,dh)}
+  ctx.restore();try{vignette(ctx,W,H,.25)}catch(e){}}
+function drawArt(ctx,i,W,H,t,live){if(PIMG[i])return drawPhoto(ctx,PIMG[i],W,H,t,live);const [fn,t0,o]=ART[i];ctx.save();ctx.setTransform(1,0,0,1,0,0);fn(ctx,W,H,t??t0,live?Object.assign({},o,{static:false}):o);ctx.restore();try{vignette(ctx,W,H,.35)}catch(e){}}
 const artCache=new Map();
 function artImg(i,w,h){const k=i+':'+w+'x'+h;let c=artCache.get(k);if(c){artCache.delete(k);artCache.set(k,c);return c}
   c=document.createElement('canvas');c.width=w;c.height=h;try{drawArt(c.getContext('2d'),i,w,h)}catch(e){console.error(e)}
