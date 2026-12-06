@@ -1357,7 +1357,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.inclu
 go(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'read',true);
 layout(true);
 document.fonts&&document.fonts.ready.then(()=>layout(true));
-if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol)&&document.querySelector('link[rel=manifest][href$=".webmanifest"]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&window.top===window&&/^https?:/.test(location.protocol)&&document.querySelector('link[rel=manifest][href$=".webmanifest"]')){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})};
 }
 </script>
 </body>
