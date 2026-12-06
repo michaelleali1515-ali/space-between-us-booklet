@@ -1221,7 +1221,7 @@ function say(text,onend){if(!SY){onend&&onend();return}const u=new SpeechSynthes
   const est=Math.max(4000,text.length*95/(u.rate||1));const watch=()=>{if(done||t!==L.tok)return;if(!SY.speaking&&!SY.pending)fin();else wd=setTimeout(watch,1500)};
   const go=()=>{if(t!==L.tok)return;try{SY.resume()}catch(e){}SY.speak(u);wd=setTimeout(watch,est)};
   if(Date.now()-(L.cancelAt||0)<180)setTimeout(go,180);else go()}
-function unlockSpeech(){if(!SY||L.unlocked)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SY.speak(u);L.unlocked=true}catch(e){}}
+function unlockSpeech(){}
 function stopSpeech(){L.tok++;if(SY&&(SY.speaking||SY.pending)){SY.cancel();L.cancelAt=Date.now()}L.cur=null;$$('.s.on').forEach(s=>s.classList.remove('on'))}
 function speakPage(){
   stopSpeech();if(!L.on||L.paused)return;const p=pages[idx];$('#lNow').textContent=p.ch<0?'The Space Between Us':STORY[p.ch].t;
