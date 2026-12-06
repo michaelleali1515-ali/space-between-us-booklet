@@ -1083,8 +1083,9 @@ const palOf=ci=>ci<0?'green':META[ci][0];
 
 /* ---------- storage ---------- */
 const KEY='tsbu-booklet-v1';
-let S={pos:null,bm:[],mo:[],rf:{},fs:16.5,ed:'ill',snd:1};
+let S={pos:null,bm:[],mo:[],rf:{},fs:16.5,ed:'ill',snd:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+if(!S.sndSet){S.snd=0;S.sndSet=1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1900)}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('Copied')}catch(_){toast('Copy is not available here')}ta.remove()}}
@@ -1344,7 +1345,7 @@ function syncSeg(){[['#sEd',S.ed],['#sFs',String(S.fs)],['#sSnd',String(S.snd)]]
 $('#bSet').onclick=()=>{syncSeg();openOv('#oSet')};
 $('#sEd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ed=b.dataset.v;save();syncSeg();layout(true)};
 $('#sFs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.fs=+b.dataset.v;save();syncSeg();layout(true)};
-$('#sSnd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.snd=+b.dataset.v;save();syncSeg();if(S.snd)unlockAudio()};
+$('#sSnd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.snd=+b.dataset.v;S.sndSet=1;save();syncSeg();if(S.snd)unlockAudio()};
 
 /* ---------- views & tabs ---------- */
 let view='read';
