@@ -207,6 +207,7 @@ body.notop #v-watch{padding-top:env(safe-area-inset-top)}
 @keyframes stm{0%{opacity:0;transform:translateY(4px)}50%{opacity:.7}100%{opacity:0;transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.hero .thumb{width:84px;height:94px}}
+.wcap p.sub{font-style:normal;max-height:6.5em;overflow:hidden}
 </style>
 </head>
 <body>
@@ -1214,15 +1215,21 @@ function loadVoices(){if(!SY)return;const v=SY.getVoices().filter(v=>/^en/i.test
   const score=x=>(/natural|premium|enhanced|neural/i.test(x.name)?3:0)+(/google|samantha|aaron|ava|daniel|serena/i.test(x.name)?1:0)+(x.localService?0:.5);
   L.voices=v.sort((a,b)=>score(b)-score(a));$('#lVoice').innerHTML=L.voices.map((x,i)=>`<option value="${i}">${esc(x.name.replace(/\s*\(.*\)/,'').slice(0,22))}</option>`).join('')}
 if(SY){loadVoices();SY.addEventListener?.('voiceschanged',loadVoices)}
-function say(text,onend){if(!SY){onend&&onend();return}const u=new SpeechSynthesisUtterance(text);const v=L.voices[+$('#lVoice').value||0];if(v)u.voice=v;u.rate=+$('#lRate').value;u.pitch=1;const t=L.tok;u.onend=u.onerror=()=>{if(t===L.tok)onend&&onend()};SY.speak(u)}
-function stopSpeech(){L.tok++;if(SY)SY.cancel();$$('.s.on').forEach(s=>s.classList.remove('on'))}
+function say(text,onend){if(!SY){onend&&onend();return}const u=new SpeechSynthesisUtterance(text);const v=L.voices[+$('#lVoice').value||0];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=+$('#lRate').value||1;u.pitch=1;const t=L.tok;let done=false,wd=0;
+  const fin=()=>{if(done)return;done=true;clearTimeout(wd);if(L.cur===u)L.cur=null;if(t===L.tok)onend&&onend()};
+  u.onend=fin;u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled')&&t!==L.tok)return;fin()};L.cur=u;
+  const est=Math.max(4000,text.length*95/(u.rate||1));const watch=()=>{if(done||t!==L.tok)return;if(!SY.speaking&&!SY.pending)fin();else wd=setTimeout(watch,1500)};
+  const go=()=>{if(t!==L.tok)return;try{SY.resume()}catch(e){}SY.speak(u);wd=setTimeout(watch,est)};
+  if(Date.now()-(L.cancelAt||0)<180)setTimeout(go,180);else go()}
+function unlockSpeech(){if(!SY||L.unlocked)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SY.speak(u);L.unlocked=true}catch(e){}}
+function stopSpeech(){L.tok++;if(SY&&(SY.speaking||SY.pending)){SY.cancel();L.cancelAt=Date.now()}L.cur=null;$$('.s.on').forEach(s=>s.classList.remove('on'))}
 function speakPage(){
   stopSpeech();if(!L.on||L.paused)return;const p=pages[idx];$('#lNow').textContent=p.ch<0?'The Space Between Us':STORY[p.ch].t;
   let parts=[];
   if(p.k==='cover')parts=[{t:'The Space Between Us. '+COVER_CAP}];
   else if(p.k==='art')parts=[{t:`Chapter ${p.ch+1}. ${STORY[p.ch].t}.`}];
   else if(p.k==='end')parts=[{t:'The end. Continue to live. Continue to laugh. Continue to love. Continue to forgive. Continue to grow.'}];
-  else{const h=under.querySelector('.ch-h h2');if(h)parts.push({t:`Chapter ${p.ch+1}. ${h.textContent}.`});
+  else{const h=under.querySelector('.ch-h h2');if(h&&!(idx>0&&pages[idx-1].k==='art'&&pages[idx-1].ch===p.ch))parts.push({t:`Chapter ${p.ch+1}. ${h.textContent}.`});
     under.querySelectorAll('.flow p').forEach(el=>{const ss=el.textContent.match(/[^.!?]+[.!?]+[”"’)]*\s*|[^.!?]+$/g)||[el.textContent];el.innerHTML=ss.map(s=>`<span class="s">${esc(s)}</span>`).join('');el.querySelectorAll('.s').forEach(s=>parts.push({t:s.textContent,el:s}))})}
   let k=0;const next=()=>{$$('.s.on').forEach(s=>s.classList.remove('on'));if(!L.on||L.paused)return;
     if(k>=parts.length){if(idx<pages.length-1)setTimeout(()=>{if(L.on&&!L.paused&&!busy)turn(1)},350);else setListen(false);return}
@@ -1230,7 +1237,7 @@ function speakPage(){
   next();
 }
 function setListen(on){L.on=on;L.paused=false;$('#lbar').hidden=!on;$('#lPlay').innerHTML=ICON_PAUSE;$('#lPlay').setAttribute('aria-label','Pause narration');if(on){if(!SY){toast('Narration is not supported in this browser');L.on=false;$('#lbar').hidden=true;return}speakPage()}else stopSpeech()}
-$('#lPlay').onclick=()=>{L.paused=!L.paused;$('#lPlay').innerHTML=L.paused?ICON_PLAY:ICON_PAUSE;$('#lPlay').setAttribute('aria-label',L.paused?'Resume narration':'Pause narration');if(L.paused)stopSpeech();else speakPage()};
+$('#lPlay').onclick=()=>{unlockSpeech();L.paused=!L.paused;$('#lPlay').innerHTML=L.paused?ICON_PLAY:ICON_PAUSE;$('#lPlay').setAttribute('aria-label',L.paused?'Resume narration':'Pause narration');if(L.paused)stopSpeech();else speakPage()};
 $('#lClose').onclick=()=>setListen(false);
 $('#lRate').onchange=$('#lVoice').onchange=()=>{if(L.on&&!L.paused)speakPage()};
 
@@ -1246,7 +1253,10 @@ function wShow(i){
   $$('#wDots button').forEach((b,k)=>b.setAttribute('aria-current',String(k===W.i)));
   if(!W.play)return;
   const adv=()=>{if(W.play&&view==='watch')W.t=setTimeout(()=>wShow(W.i+1),W.narr?1600:0)};
-  if(W.narr)setTimeout(()=>{if(W.play&&view==='watch')say((W.i?`Chapter ${W.i}. ${t}. `:'')+c,adv)},1500);else W.t=setTimeout(()=>wShow(W.i+1),9500);
+  if(W.narr){const cap=nx.querySelector('.wcap p'),parts=[(W.i?`Chapter ${W.i}. ${t}.`:'The Space Between Us. '+c)];
+    if(W.i)STORY[W.i-1].p.forEach(par=>(par.match(/[^.!?]+[.!?]+[\u201d"\u2019)]*\s*|[^.!?]+$/g)||[par]).forEach(s=>{s=s.trim();if(s)parts.push(s)}));
+    let k=0;const tok=L.tok;const nextW=()=>{if(!W.play||view!=='watch'||tok!==L.tok)return;if(k>=parts.length){adv();return}const s=parts[k++];if(k>1&&cap){cap.textContent=s;cap.classList.add('sub')}say(s,nextW)};
+    nextW()}else W.t=setTimeout(()=>wShow(W.i+1),9500);
 }
 let wRaf=0;
 function wLive(c,i){cancelAnimationFrame(wRaf);const sz=()=>{const r=c.parentElement.getBoundingClientRect(),k=Math.min(1.5,window.devicePixelRatio||1);c.width=Math.round(r.width*k);c.height=Math.round(r.height*k)};sz();
@@ -1254,9 +1264,9 @@ function wLive(c,i){cancelAnimationFrame(wRaf);const sz=()=>{const r=c.parentEle
   const frame=now=>{if(view!=='watch'||!c.isConnected)return;if(now-last>=33){last=now;try{drawArt(ctx,i,c.width,c.height,RM?ART[i][1]:(now-t0)/1000,!RM)}catch(e){console.error(e);return}}if(!RM&&W.play)wRaf=requestAnimationFrame(frame)};
   wRaf=requestAnimationFrame(frame)}
 function wSetPlay(p){W.play=p;$('#wPlay').innerHTML=p?ICON_PAUSE:ICON_PLAY;$('#wPlay').setAttribute('aria-label',p?'Pause':'Play');if(!p){clearTimeout(W.t);stopSpeech()}else wShow(W.i)}
-$('#wPlay').onclick=()=>wSetPlay(!W.play);$('#wPrev').onclick=()=>wShow(W.i-1);$('#wNext').onclick=()=>wShow(W.i+1);
+$('#wPlay').onclick=()=>{unlockSpeech();wSetPlay(!W.play)};$('#wPrev').onclick=()=>wShow(W.i-1);$('#wNext').onclick=()=>wShow(W.i+1);
 $('#wDots').onclick=e=>{const b=e.target.closest('button');if(b)wShow(+b.dataset.i)};
-$('#wNarr').onclick=()=>{W.narr=!W.narr;$('#wNarr').setAttribute('aria-pressed',String(W.narr));if(W.narr&&!SY){toast('Narration is not supported in this browser');W.narr=false;$('#wNarr').setAttribute('aria-pressed','false')}wShow(W.i)};
+$('#wNarr').onclick=()=>{W.narr=!W.narr;if(W.narr)unlockSpeech();$('#wNarr').setAttribute('aria-pressed',String(W.narr));if(W.narr&&!SY){toast('Narration is not supported in this browser');W.narr=false;$('#wNarr').setAttribute('aria-pressed','false')}wShow(W.i)};
 
 /* ---------- Reflect ---------- */
 const RQ1=['When was the last time you intentionally did something for the person you love, not because they asked, not because an occasion required it, and not because they had done something for you?','When was the last time you were curious about what was happening within their heart, beyond what was happening within their day?','When they expressed that something hurt them, did your first desire become explaining yourself, or understanding their experience?','When you invest energy into being noticed, admired, and appreciated by the world, do you also intentionally invest energy into nurturing the admiration and attraction within your relationship?','Have you become so accustomed to receiving someone’s love that you no longer recognize the thought, effort, and energy behind it?','Are there ways in which someone has been expressing love toward you that you have not fully recognized?','Are there dimensions of their heart that remain unexplored simply because you have never thought to become curious about them?','And when was the last time you felt that same intentionality directed toward you?'];
@@ -1336,7 +1346,7 @@ $('#sSnd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.snd=+b.
 let view='read';
 const VIEWS=['read','watch','reflect','saved'];
 function go(v,fromHash){
-  if(v==='listen'){go('read');unlockAudio();setListen(true);return}
+  if(v==='listen'){unlockSpeech();go('read');unlockAudio();setListen(true);return}
   if(!VIEWS.includes(v))v='read';
   if(view==='watch'&&v!=='watch'){clearTimeout(W.t);stopSpeech()}
   if(v!=='read'&&L.on)setListen(false);
