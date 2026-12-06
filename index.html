@@ -1211,9 +1211,13 @@ new ResizeObserver(()=>{clearTimeout(layout.t);layout.t=setTimeout(()=>{if(view=
 /* ---------- narration (Listen) ---------- */
 const L={on:false,paused:false,tok:0,voices:[]},SY=window.speechSynthesis;
 const ICON_PLAY='<svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',ICON_PAUSE='<svg class="i" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
-function loadVoices(){if(!SY)return;const v=SY.getVoices().filter(v=>/^en/i.test(v.lang));if(!v.length)return;
-  const score=x=>(/natural|premium|enhanced|neural/i.test(x.name)?3:0)+(/google|samantha|aaron|ava|daniel|serena/i.test(x.name)?1:0)+(x.localService?0:.5);
-  L.voices=v.sort((a,b)=>score(b)-score(a));$('#lVoice').innerHTML=L.voices.map((x,i)=>`<option value="${i}">${esc(x.name.replace(/\s*\(.*\)/,'').slice(0,22))}</option>`).join('')}
+function loadVoices(){if(!SY)return;const bad=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|rocko|shelley|sandy|flo\b|eddy|reed|novelty|eloquence/i;
+  const v=SY.getVoices().filter(v=>/^en/i.test(v.lang)&&!bad.test(v.name));if(!v.length)return;
+  const score=x=>{const n=x.name;let s=0;if(/natural|neural|premium|online/i.test(n))s+=10;if(/enhanced/i.test(n))s+=7;if(/^google/i.test(n))s+=5;
+    if(/ava|zoe|evan|nathan|noelle|joelle|samantha|aria|jenny|guy|andrew|emma|brian|libby|ryan|sonia|serena|daniel|arthur|martha/i.test(n))s+=2;
+    if(/en[-_]US/i.test(x.lang))s+=1.5;else if(/en[-_]GB/i.test(x.lang))s+=1;if(!x.localService)s+=.5;if(x.default)s+=.25;return s};
+  L.voices=v.sort((a,b)=>score(b)-score(a));const saved=localStorage.getItem('tsbu-voice');let sel=0;if(saved){const k=L.voices.findIndex(x=>x.name===saved);if(k>=0)sel=k}
+  $('#lVoice').innerHTML=L.voices.map((x,i)=>`<option value="${i}">${esc(x.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*Online\s*\(Natural\)/,' (Natural)').replace(/\s+-\s+English.*$/,'').slice(0,26))}</option>`).join('');$('#lVoice').value=String(sel)}
 if(SY){loadVoices();SY.addEventListener?.('voiceschanged',loadVoices)}
 function say(text,onend){if(!SY){onend&&onend();return}const u=new SpeechSynthesisUtterance(text);const v=L.voices[+$('#lVoice').value||0];if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=+$('#lRate').value||1;u.pitch=1;const t=L.tok;let done=false,wd=0;
   const fin=()=>{if(done)return;done=true;clearTimeout(wd);if(L.cur===u)L.cur=null;if(t===L.tok)onend&&onend()};
@@ -1239,7 +1243,7 @@ function speakPage(){
 function setListen(on){L.on=on;L.paused=false;$('#lbar').hidden=!on;$('#lPlay').innerHTML=ICON_PAUSE;$('#lPlay').setAttribute('aria-label','Pause narration');if(on){if(!SY){toast('Narration is not supported in this browser');L.on=false;$('#lbar').hidden=true;return}speakPage()}else stopSpeech()}
 $('#lPlay').onclick=()=>{unlockSpeech();L.paused=!L.paused;$('#lPlay').innerHTML=L.paused?ICON_PLAY:ICON_PAUSE;$('#lPlay').setAttribute('aria-label',L.paused?'Resume narration':'Pause narration');if(L.paused)stopSpeech();else speakPage()};
 $('#lClose').onclick=()=>setListen(false);
-$('#lRate').onchange=$('#lVoice').onchange=()=>{if(L.on&&!L.paused)speakPage()};
+$('#lRate').onchange=$('#lVoice').onchange=()=>{const v=L.voices[+$('#lVoice').value||0];if(v)try{localStorage.setItem('tsbu-voice',v.name)}catch(e){}if(L.on&&!L.paused)speakPage()};
 
 /* ---------- Watch: animated chapters ---------- */
 const W={i:0,play:true,narr:false,t:0,flip:0};
